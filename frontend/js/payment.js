@@ -93,7 +93,9 @@ export async function handlePaymentSubmission(userId, paymentMethod, orderAddres
         } catch (payErr) {
             console.error('Payment creation failed:', payErr);
             if (window.showToast) window.showToast('Payment creation failed: ' + payErr.message, 'danger');
-            // The order stays in sessionStorage.pendingOrder so a retry pays for it instead of creating another
+            // Keep sessionStorage.pendingOrder so a retry pays for the same order instead of creating another,
+            // unless the backend says that order can't be paid (gone, invalid or already paid/conflicting)
+            if ([400, 404, 409].includes(payErr.status)) sessionStorage.removeItem('pendingOrder');
             throw payErr;
         }
 
