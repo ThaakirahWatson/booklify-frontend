@@ -49,7 +49,7 @@ async function fetchOrderItemsByOrder(orderId) {
 export async function checkForStatusUpdates(currentOrders) {
     const updatedOrders = [];
     
-    for (const order of currentOrders) {
+    for (const order of currentOrders || []) {
         const orderId = order.orderId;
         
         // Get current status from order items
@@ -76,13 +76,19 @@ export async function checkForStatusUpdates(currentOrders) {
 
 // Function to initialize known statuses (call once on page load)
 export async function initializeKnownStatuses(orders) {
-    for (const order of orders) {
+    for (const order of orders || []) {
         const orderItems = await fetchOrderItemsByOrder(order.orderId);
         const status = orderItems.length > 0 ? orderItems[0].orderStatus : 'Pending';
         lastKnownStatuses.set(order.orderId, status);
     }
 }
 
+// 404/204 mean "no orders" (as before); other failures throw so callers can show an error
 export async function getOrdersByUserId(userId) {
-    return apiFetch(`/api/orders/getByUserId/${userId}`);
+    try {
+        return (await apiFetch(`/api/orders/getByUserId/${userId}`)) || [];
+    } catch (err) {
+        if (err.status === 404) return [];
+        throw err;
+    }
 }
