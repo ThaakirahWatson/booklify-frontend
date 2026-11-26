@@ -12,8 +12,8 @@
         return headers;
     }
 
-    // fetch(API_BASE + path) with auth/JSON headers; throws (with status and body) on !ok;
-    // returns parsed JSON, text, or null for an empty body.
+    // fetch(API_BASE + path) with auth/JSON headers; returns parsed JSON, text, or null for an empty body.
+    // On !ok throws an Error with a short user-facing message, plus .status and the raw .body for diagnostics.
     async function apiFetch(path, options = {}) {
         const hasJsonBody = options.body !== undefined && !(options.body instanceof FormData);
         const response = await fetch(API_BASE + path, {
@@ -22,8 +22,11 @@
         });
         const text = await response.text();
         if (!response.ok) {
-            const error = new Error(`Request failed: ${response.status} ${response.statusText}${text ? ' - ' + text : ''}`);
+            let message = '';
+            try { message = JSON.parse(text).message || ''; } catch (e) { /* body is not JSON */ }
+            const error = new Error(typeof message === 'string' && message ? message : `Request failed (status ${response.status})`);
             error.status = response.status;
+            error.body = text;
             throw error;
         }
         if (!text) return null;

@@ -7,6 +7,9 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'js', 'api.js'), 'utf8');
 
+// Stand-in FormData shared with the sandbox, so instanceof checks in api.js see the same class
+class FakeFormData {}
+
 function loadApi({ token = null, fetch } = {}) {
     const window = {};
     const store = token ? { booklifyToken: token } : {};
@@ -14,7 +17,7 @@ function loadApi({ token = null, fetch } = {}) {
         window,
         localStorage: { getItem: key => (key in store ? store[key] : null) },
         fetch,
-        FormData: class FormData {}
+        FormData: FakeFormData
     };
     vm.runInNewContext(source, context);
     return window;
@@ -71,8 +74,36 @@ test('apiFetch sends the Bearer token and JSON headers, and parses JSON', async 
     assert.equal(seen.options.headers['Content-Type'], 'application/json');
 });
 
-test('apiFetch throws with the status on a failed response', async () => {
-    const fetch = async () => ({ ok: false, status: 500, statusText: 'Server Error', headers: { get: () => '' }, text: async () => 'boom' });
-    const api = loadApi({ fetch });
-    await assert.rejects(api.apiFetch('/api/x'), err => err.status === 500 && /boom/.test(err.message));
+// Minimal Response stand-in for the fake fetch
+function response({ ok = true, status = 200, contentType = '', body = '' } = {}) {
+    return { ok, status, statusText: '', headers: { get: () => contentType }, text: async () => body };
+}
+
+test('apiFetch failure keeps the raw body off the message but on the error', async () => {
+    const api = loadApi({ fetch: async () => response({ ok: false, status: 500, body: '<html>stack trace</html>' }) });
+    await assert.rejects(api.apiFetch('/api/x'), err =>
+        err.status === 500 && err.message === 'Request failed (status 500)' && err.body === '<html>stack trace</html>');
+});
+
+test('apiFetch failure uses the backend JSON message when present', async () => {
+    const api = loadApi({ fetch: async () => response({ ok: false, status: 409, contentType: 'application/json', body: '{"message":"Order already paid"}' }) });
+    await assert.rejects(api.apiFetch('/api/x'), err => err.status === 409 && err.message === 'Order already paid');
+});
+
+test('apiFetch does not set Content-Type for a FormData body', async () => {
+    let seen;
+    const api = loadApi({ token: 'abc', fetch: async (url, options) => { seen = options; return response({ body: '' }); } });
+    await api.apiFetch('/api/book/create', { method: 'POST', body: new FakeFormData() });
+    assert.equal(seen.headers['Content-Type'], undefined);
+    assert.equal(seen.headers.Authorization, 'Bearer abc');
+});
+
+test('apiFetch returns null for 204 / empty body', async () => {
+    const api = loadApi({ fetch: async () => response({ status: 204, body: '' }) });
+    assert.equal(await api.apiFetch('/api/x'), null);
+});
+
+test('apiFetch returns text for a non-JSON body', async () => {
+    const api = loadApi({ fetch: async () => response({ contentType: 'text/plain', body: 'Cart cleared' }) });
+    assert.equal(await api.apiFetch('/api/x'), 'Cart cleared');
 });
