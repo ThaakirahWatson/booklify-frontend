@@ -24,8 +24,14 @@
     <!-- Admin Dashboard -->
     <div class="container-fluid">
         <div class="row">
+            <!-- Sidebar toggle (below md the sidebar is a collapsed menu) -->
+            <div class="col-12 d-md-none py-2 bg-light border-bottom">
+                <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false">
+                    <i class="bi bi-list" aria-hidden="true"></i> Admin menu
+                </button>
+            </div>
             <!-- Sidebar -->
-            <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            <nav id="sidebarMenu" aria-label="Admin sections" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
                 <div class="position-sticky pt-3">
                     <ul class="nav flex-column">
                         <li class="nav-item">
@@ -61,6 +67,11 @@
                 modal.show();
             });
         }
+        // On mobile, close the sidebar menu after choosing a section
+        const sidebarMenu = document.getElementById('sidebarMenu');
+        sidebarMenu.querySelectorAll('.nav-link').forEach(link => link.addEventListener('click', () => {
+            bootstrap.Collapse.getInstance(sidebarMenu)?.hide();
+        }));
     });
     </script>
                     </ul>
