@@ -401,10 +401,6 @@ class ProductDetailController {
         // Determine total available. Compute grouped sum first.
         let totalAvailable = this.computeTotalAvailable(this.booksByCondition);
 
-        // Debug logging to help trace availability decisions
-        try {
-        } catch (e) { /* ignore */ }
-
         // If the main book provides an explicit availability or isAvailable flag, treat it as authoritative.
         // This prevents grouped fallbacks (which assume missing counts => 1) from incorrectly showing stock.
         if (this.currentBook) {
@@ -418,31 +414,6 @@ class ProductDetailController {
             }
         }
 
-        // If ?debug=true is present in URL, append a visible debug box showing availability reasoning
-        try {
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.get('debug') === 'true') {
-                let dbg = this.productDetailContainer.querySelector('#productAvailabilityDebug');
-                if (!dbg) {
-                    dbg = document.createElement('pre');
-                    dbg.id = 'productAvailabilityDebug';
-                    dbg.style.background = '#fff3cd';
-                    dbg.style.padding = '8px';
-                    dbg.style.border = '1px solid #ffeeba';
-                    dbg.style.color = '#856404';
-                    dbg.style.marginTop = '12px';
-                    this.productDetailContainer.appendChild(dbg);
-                }
-                dbg.textContent = JSON.stringify({
-                    bookId: this.currentBook && this.currentBook.bookID,
-                    mainAvailable: this.currentBook && this.currentBook.available,
-                    mainIsAvailable: this.currentBook && this.currentBook.isAvailable,
-                    groupedSum: this.computeTotalAvailable(this.booksByCondition),
-                    finalTotalAvailable: totalAvailable,
-                    booksByCondition: this.booksByCondition
-                }, null, 2);
-            }
-        } catch (e) { /* ignore */ }
 
         // If total availability is zero, show a prominent sold-out alert at top and disable add to cart
         if (totalAvailable <= 0) {
@@ -487,15 +458,6 @@ class ProductDetailController {
             window.location.href = 'login.html';
             return;
         }
-
-        // Debug helper: show a visible toast if ?debug=true is present
-        try {
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.get('debug') === 'true') {
-                // small visual toast so the tester knows the click reached here
-                if (window.showToast) window.showToast('handleAddToCart invoked', 'info', 1500);
-            }
-        } catch (e) { /* ignore */ }
 
         // Normalize the input: it can be a full book object or an id
         let bookToAdd = null;

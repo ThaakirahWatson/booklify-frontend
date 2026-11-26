@@ -834,39 +834,4 @@ class InvoiceService {
         }
     }
 
-    /**
-     * Debug function to check address data for an order
-     * Usage in console: InvoiceService.debugOrderAddress(43)
-     */
-    static async debugOrderAddress(orderId) {
-        console.group(`🔍 Address Debug for Order ${orderId}`);
-        
-        try {
-            // Check order data
-            const order = await this.fetchOrderById(orderId);
-
-            // Check session storage
-            const sessionData = sessionStorage.getItem('currentOrderAddress');
-
-            // Check localStorage
-            const localData = localStorage.getItem(`orderAddress_${orderId}`);
-
-            // Show what would be used
-            const userData = JSON.parse(localStorage.getItem('booklifyUserData') || '{}');
-            const invoiceData = await this.generateInvoiceData(order, [], userData, null);
-            
-        } catch (error) {
-            console.error('❌ Error debugging address:', error);
-        }
-        
-        console.groupEnd();
-    }
-}
-
-// Make debug function available globally
-window.debugOrderAddress = InvoiceService.debugOrderAddress.bind(InvoiceService);
-
-// Export for use in other modules
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = InvoiceService;
 }

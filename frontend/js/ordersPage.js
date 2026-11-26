@@ -521,19 +521,3 @@ async function generateInvoice(orderId) {
         showToast('Failed to generate invoice. Please try again.', 'danger');
     }
 }
-
-// Function to manually update address for an order (for debugging/fixing purposes)
-async function updateOrderAddress(orderId, newAddress) {
-    const addressData = {
-        orderId: orderId,
-        deliveryAddress: newAddress,
-        timestamp: new Date().toISOString(),
-        manualUpdate: true
-    };
-    
-    localStorage.setItem(`orderAddress_${orderId}`, JSON.stringify(addressData));
-    if (window.showToast) window.showToast(`Address updated for order ${orderId}. Regenerate the invoice to see the change.`, 'info'); else alert(`Address updated for order ${orderId}. Regenerate the invoice to see the change.`);
-}
-
-// Make function available globally for console access
-window.updateOrderAddress = updateOrderAddress;

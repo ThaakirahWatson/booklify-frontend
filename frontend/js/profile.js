@@ -280,18 +280,6 @@ window.addEventListener('beforeunload', () => {
     }
 });
 
-// Test function to manually check badge colors (for debugging)
-window.testBadgeColors = function() {
-    const testStatuses = ['PENDING', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
-    testStatuses.forEach(status => {
-    });
-    
-    // Also check current badges on the page
-    const badges = document.querySelectorAll('[data-status-badge="true"]');
-    badges.forEach((badge, index) => {
-    });
-};
-
 // Review functionality using the same structure as product details
 window.checkOrderForReviews = async function(orderId) {
     try {

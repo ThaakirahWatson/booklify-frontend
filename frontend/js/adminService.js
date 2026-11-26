@@ -663,26 +663,6 @@ class AdminService {
         }
     }
 
-    // Test function to create sample activities with precise timing
-    static createTestActivities() {
-        
-        const testActivities = [
-            { action: 'User Login', user: 'john.doe@email.com', details: 'User logged into the system', type: 'user_action' },
-            { action: 'Book Upload', user: 'jane.smith@email.com', details: 'New book "React Guide" uploaded', type: 'book_upload' },
-            { action: 'Order Placed', user: 'mike.wilson@email.com', details: 'Order #12345 placed - R299.99', type: 'order_created' },
-            { action: 'Profile Update', user: 'sarah.jones@email.com', details: 'User profile information updated', type: 'user_edit' },
-            { action: 'System Backup', user: 'System', details: 'Daily backup completed successfully', type: 'system' }
-        ];
-        
-        // Create activities with precise 2-second intervals
-        testActivities.forEach((activity, index) => {
-            setTimeout(() => {
-                this.logActivity(activity.action, activity.user, activity.details, activity.type);
-            }, index * 2000); // 2 seconds apart for clear separation
-        });
-        
-    }
-
     // Get stored activities from localStorage
     static getStoredActivities() {
         try {
