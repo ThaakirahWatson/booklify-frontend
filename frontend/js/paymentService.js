@@ -7,7 +7,9 @@ export async function createPayment({ userId, orderId, paymentMethod }) {
         body: JSON.stringify({ userId, orderId, paymentMethod })
     });
     if (!result || typeof result !== 'object') {
-        throw new Error('Payment creation returned non-JSON response: ' + result);
+        const error = new Error('The payment could not be confirmed. Please check My Orders before trying again.');
+        error.body = result;
+        throw error;
     }
     return result;
 }

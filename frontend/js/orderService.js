@@ -1,31 +1,15 @@
 // orderService.js
 // Handles API calls for order endpoints
 
-const ORDER_API_BASE = `${API_BASE}/api/orders`;
-
+// apiFetch (api.js) adds the auth token; on failure the error has a short message, .status and the raw .body
 export async function createOrder(order) {
-    const response = await fetch(`${ORDER_API_BASE}/create`, {
-        method: 'POST',
-        headers: getAuthHeaders(),
-        body: JSON.stringify(order)
-    });
-    if (!response.ok) {
-        // Try to extract body for better diagnostics
-        let bodyText = '';
-        try {
-            bodyText = await response.text();
-        } catch (e) {
-            bodyText = '<no response body>';
-        }
-        throw new Error(`Order creation failed: ${response.status} ${response.statusText} - ${bodyText}`);
+    const result = await apiFetch('/api/orders/create', { method: 'POST', body: JSON.stringify(order) });
+    if (!result || typeof result !== 'object') {
+        const error = new Error('The order could not be confirmed. Please check My Orders before trying again.');
+        error.body = result;
+        throw error;
     }
-    const contentType = response.headers.get('content-type');
-    if (contentType && contentType.includes('application/json')) {
-        return response.json();
-    }
-    // Unexpected content type
-    const text = await response.text();
-    throw new Error('Order creation returned non-JSON response: ' + text);
+    return result;
 }
 
 // Add more order-related functions as needed
