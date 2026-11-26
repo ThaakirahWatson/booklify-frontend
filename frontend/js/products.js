@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return `
             <div class="col-md-4 col-lg-3">
                 <div class="card book-card h-100 shadow-sm" data-first-book-id="${firstBookId}">
-                    <img src="${imageUrl}" class="card-img-top" alt="${escapeHtml(title)}" style="height: 300px; object-fit: cover;">
+                    <img src="${imageUrl}" class="card-img-top book-card-img" alt="${escapeHtml(title)}" width="300" height="300" loading="lazy">
                     <div class="card-body d-flex flex-column">
                         <h5 class="card-title">${escapeHtml(title)}</h5>
                         <p class="card-text text-muted mb-1">by ${escapeHtml(author)}</p>

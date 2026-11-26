@@ -1138,3 +1138,9 @@ h1, h2, h3, h4, h5, h6 {
     outline-offset: 2px;
     border-radius: 4px;
 }
+
+/* Product card covers (products.js): fixed height, cropped */
+.book-card-img {
+    height: 300px;
+    object-fit: cover;
+}
