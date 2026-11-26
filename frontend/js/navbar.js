@@ -46,12 +46,16 @@ class NavbarComponent {
         const adminData = JSON.parse(localStorage.getItem('booklifyUserData') || '{}');
         const adminName = adminData.fullName || 'Admin';
         const adminFirstName = adminName.split(' ')[0] || 'Admin';
-        
+        const isHomePage = this.currentPage === 'index';
+        const homeLink = isHomePage ? 'index.html' : '../index.html';
+        const assetsPath = isHomePage ? 'assets' : '../assets';
+        const pagesPath = isHomePage ? 'pages/' : '';
+
         return `
             <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm py-3 sticky-navbar">
                 <div class="container d-flex align-items-center justify-content-between">
-                    <a class="navbar-brand d-flex align-items-center" href="../index.html">
-                        <img src="../assets/images/logo.png" alt="Booklify Logo" height="48" class="me-2">
+                    <a class="navbar-brand d-flex align-items-center" href="${homeLink}">
+                        <img src="${assetsPath}/images/logo.png" alt="Booklify Logo" height="48" class="me-2">
                         <span class="brand-text">Booklify</span>
                     </a>
                     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,12 +64,12 @@ class NavbarComponent {
                     <div class="collapse navbar-collapse" id="navbarNav">
                         <ul class="navbar-nav ms-auto mb-2 mb-lg-0 d-flex align-items-center">
                             <li class="nav-item">
-                                <a class="nav-link ${this.currentPage === 'admin-dashboard' ? 'active' : ''}" href="admin-dashboard.html">
+                                <a class="nav-link ${this.currentPage === 'admin-dashboard' ? 'active' : ''}" href="${pagesPath}admin-dashboard.html">
                                     <i class="bi bi-speedometer2 me-1"></i>Dashboard
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link ${this.currentPage === 'reviews' ? 'active' : ''}" href="reviews.html">
+                                <a class="nav-link ${this.currentPage === 'reviews' ? 'active' : ''}" href="${pagesPath}reviews.html">
                                     <i class="bi bi-star-fill me-1"></i>Manage Reviews
                                 </a>
                             </li>
@@ -76,7 +80,7 @@ class NavbarComponent {
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="adminDropdown">
                                     <li>
-                                        <a class="dropdown-item ${this.currentPage === 'admin-profile' ? 'active' : ''}" href="admin-profile.html">
+                                        <a class="dropdown-item ${this.currentPage === 'admin-profile' ? 'active' : ''}" href="${pagesPath}admin-profile.html">
                                             <i class="bi bi-person me-2"></i>Profile
                                         </a>
                                     </li>
@@ -352,7 +356,7 @@ class NavbarComponent {
         if (isAdminPage) {
             window.location.href = 'adminLogIn.html';
         } else {
-            window.location.href = '../index.html';
+            window.location.href = this.currentPage === 'index' ? 'index.html' : '../index.html';
         }
     }
 
@@ -388,8 +392,6 @@ class NavbarComponent {
     }
 }
 
-// Instantiate and attach to window for other scripts to call
-window.NavbarComponent = new NavbarComponent();
 // Ensure toast helper is available for pages that rely on window.showToast
 (function ensureToastHelper() {
     if (window.showToast) return;
