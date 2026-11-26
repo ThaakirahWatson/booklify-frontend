@@ -4,7 +4,6 @@ import { createPayment } from './paymentService.js';
 import { CartService } from './cartService.js';
 import { createAddress } from './addressService.js';
 import { createOrder } from './orderService.js';
-import EmailService from './emailService.js';
 
 // Example: Attach to a payment button or form submission
 

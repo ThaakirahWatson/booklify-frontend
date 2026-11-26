@@ -847,5 +847,5 @@ class EmailService {
     }
 }
 
-// Export for use in other modules
-export default EmailService;
+// Classic script: expose globally (an ES export here is a SyntaxError and stopped the file loading)
+window.EmailService = EmailService;
