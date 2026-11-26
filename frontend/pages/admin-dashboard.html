@@ -830,7 +830,7 @@
             group.copies.forEach(copy => {
                 const avail = Number(copy._normalizedAvailable) || 0;
                 const availText = avail <= 0 ? '<span class="badge bg-danger">Sold out</span>' : `<span class="badge bg-success">${avail} available</span>`;
-                const uploader = copy.uploader ? `${escapeHtml(copy.uploader.fullName || '')}<br><small>${escapeHtml(copy.uploader.email || '')}</small>` : (copy.uploaderName ? `${escapeHtml(copy.uploaderName)}<br><small>${escapeHtml(copy.uploaderEmail || '')}</small>` : (copy.userId || 'N/A'));
+                const uploader = copy.uploader ? `${escapeHtml(copy.uploader.fullName || '')}<br><small>${escapeHtml(copy.uploader.email || '')}</small>` : (copy.uploaderName ? `${escapeHtml(copy.uploaderName)}<br><small>${escapeHtml(copy.uploaderEmail || '')}</small>` : escapeHtml(copy.userId || 'N/A'));
 
                 const row = document.createElement('div');
                 row.className = 'mb-3 p-2 border rounded d-flex justify-content-between align-items-start gap-3';
@@ -844,8 +844,8 @@
                         <div><strong>Uploaded By:</strong> ${uploader}</div>
                     </div>
                     <div class="d-flex flex-column align-items-end ms-3">
-                        <button class="btn btn-sm btn-outline-primary mb-2 copy-action-btn" onclick="openEditBookModal('${escapeHtml(copy.bookID || copy.id || '')}')"><i class="bi bi-pencil"></i> Edit</button>
-                        <button class="btn btn-sm btn-outline-danger copy-action-btn" onclick="confirmDeleteCopy('${escapeHtml(copy.bookID || copy.id || '')}')"><i class="bi bi-trash"></i> Delete</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary mb-2 copy-action-btn" data-copy-action="edit" data-book-id="${escapeHtml(copy.bookID || copy.id || '')}"><i class="bi bi-pencil"></i> Edit</button>
+                        <button type="button" class="btn btn-sm btn-outline-danger copy-action-btn" data-copy-action="delete" data-book-id="${escapeHtml(copy.bookID || copy.id || '')}"><i class="bi bi-trash"></i> Delete</button>
                     </div>
                 `;
 
@@ -856,6 +856,14 @@
             const modal = new bootstrap.Modal(document.getElementById('groupCopiesModal'));
             modal.show();
         };
+
+        // Copy Edit/Delete buttons: one delegated listener; the id is read from data-book-id, never put into JS source
+        document.getElementById('groupCopiesModalBody').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-copy-action]');
+            if (!btn) return;
+            if (btn.dataset.copyAction === 'edit') openEditBookModal(btn.dataset.bookId);
+            else confirmDeleteCopy(btn.dataset.bookId);
+        });
 
         // Populate and open the existing editBook modal for a specific copy id
     window.openEditBookModal = async function(bookId) {

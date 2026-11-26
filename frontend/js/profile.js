@@ -254,7 +254,7 @@ function showStatusChangeNotification(statusUpdates) {
     notification.style.cssText = 'top: 20px; right: 20px; z-index: 1050; max-width: 400px;';
     
     const updateText = statusUpdates.map(update => 
-        `Order #${update.orderId}: ${update.oldStatus} → ${update.newStatus}`
+        `Order #${escapeHtml(update.orderId)}: ${escapeHtml(update.oldStatus)} → ${escapeHtml(update.newStatus)}`
     ).join('<br>');
     
     notification.innerHTML = `

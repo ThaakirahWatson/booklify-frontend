@@ -636,7 +636,7 @@ class EmailService {
             actionsHTML = `
                 <div class="mt-2">
                     ${actions.map((action, index) => 
-                        `<button type="button" class="btn btn-sm btn-outline-${type} me-2" data-action="${index}">${action.text}</button>`
+                        `<button type="button" class="btn btn-sm btn-outline-${type} me-2" data-action="${index}">${escapeHtml(action.text)}</button>`
                     ).join('')}
                 </div>
             `;
@@ -646,8 +646,8 @@ class EmailService {
             <div>
                 <div class="d-flex align-items-start">
                     <div class="flex-grow-1">
-                        <strong>${title}</strong><br>
-                        <small>${message}</small>
+                        <strong>${escapeHtml(title)}</strong><br>
+                        <small>${escapeHtml(message)}</small>
                         ${actionsHTML}
                     </div>
                     <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close"></button>
