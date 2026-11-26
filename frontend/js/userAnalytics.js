@@ -58,7 +58,7 @@ class UserAnalytics {
 
     async getUserListings() {
         try {
-            const response = await fetch(`http://localhost:8081/api/book/user/${this.userId}`);
+            const response = await fetch(`${API_BASE}/api/book/user/${this.userId}`);
             if (response.ok) {
                 return await response.json();
             }

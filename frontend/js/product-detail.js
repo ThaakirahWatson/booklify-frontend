@@ -104,7 +104,7 @@ class ProductDetailController {
 
         if (bookTitle) {
             // If title is provided, fetch all books with that title
-            const response = await fetch(`http://localhost:8081/api/book/search/title?query=${encodeURIComponent(bookTitle)}`);
+            const response = await fetch(`${API_BASE}/api/book/search/title?query=${encodeURIComponent(bookTitle)}`);
             if (!response.ok) {
                 throw new Error('Failed to fetch books by title');
             }
@@ -118,7 +118,7 @@ class ProductDetailController {
             mainBook = allSimilarBooks[0];
         } else if (bookId) {
             // Original behavior: fetch by ID
-            const response = await fetch(`http://localhost:8081/api/book/read/${bookId}`);
+            const response = await fetch(`${API_BASE}/api/book/read/${bookId}`);
             if (!response.ok) {
                 throw new Error('Failed to fetch book details');
             }
@@ -126,7 +126,7 @@ class ProductDetailController {
             mainBook = await response.json();
             
             // Fetch all books with the same title to get different conditions
-            const allBooksResponse = await fetch('http://localhost:8081/api/book/getAll');
+            const allBooksResponse = await fetch(`${API_BASE}/api/book/getAll`);
             if (allBooksResponse.ok) {
                 const allBooks = await allBooksResponse.json();
                 allSimilarBooks = allBooks.filter(book => 
@@ -219,7 +219,7 @@ class ProductDetailController {
     //Render book details HTML with conditions
 
     renderBookDetailsWithConditions(book, booksByCondition) {
-        const imageUrl = `http://localhost:8081/api/book/image/${book.bookID}`;
+        const imageUrl = `${API_BASE}/api/book/image/${book.bookID}`;
         const uploadedDate = new Date(book.uploadedDate).toLocaleDateString();
 
         // Generate condition options HTML
@@ -418,7 +418,7 @@ class ProductDetailController {
 
     //Render book details HTML (original function kept for compatibility)
     renderBookDetails(book) {
-        const imageUrl = `http://localhost:8081/api/book/image/${book.bookID}`;
+        const imageUrl = `${API_BASE}/api/book/image/${book.bookID}`;
         const uploadedDate = new Date(book.uploadedDate).toLocaleDateString();
 
         const bookDetailsHtml = `
@@ -821,7 +821,7 @@ class ProductDetailController {
 
     //Fetch reviews from the backend
     async fetchReviews(bookId) {
-        const response = await fetch(`http://localhost:8081/reviews/book/${bookId}`);
+        const response = await fetch(`${API_BASE}/reviews/book/${bookId}`);
 
         if (response.status === 204) {
             return [];
@@ -947,7 +947,7 @@ class ProductDetailController {
         try {
             const token = localStorage.getItem('booklifyToken');
             const reviewId = review.reviewId || review.reviewID;
-            const response = await fetch(`http://localhost:8081/reviews/delete/${reviewId}`, {
+            const response = await fetch(`${API_BASE}/reviews/delete/${reviewId}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -1132,8 +1132,8 @@ class ProductDetailController {
         const isEditing = existingReview && (existingReview.reviewId || existingReview.reviewID);
         const reviewId = existingReview?.reviewId || existingReview?.reviewID;
         const url = isEditing
-            ? `http://localhost:8081/reviews/update/${reviewId}`
-            : 'http://localhost:8081/reviews/create';
+            ? `${API_BASE}/reviews/update/${reviewId}`
+            : `${API_BASE}/reviews/create`;
         const method = isEditing ? 'PUT' : 'POST';
 
         const token = localStorage.getItem('booklifyToken');

@@ -48,7 +48,7 @@ class MyReviewsController {
 
         try {
             // Fetch user's reviews from the API
-            const response = await fetch(`http://localhost:8081/reviews/user/${this.currentUserId}`, {
+            const response = await fetch(`${API_BASE}/reviews/user/${this.currentUserId}`, {
                 headers: {
                     'Authorization': `Bearer ${localStorage.getItem('booklifyToken')}`
                 }
@@ -269,7 +269,7 @@ class MyReviewsController {
         }
 
         try {
-            const response = await fetch(`http://localhost:8081/reviews/delete/${reviewId}`, {
+            const response = await fetch(`${API_BASE}/reviews/delete/${reviewId}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${localStorage.getItem('booklifyToken')}`
@@ -358,7 +358,7 @@ async function updateReview() {
             book: { bookID: parseInt(bookId) }
         };
 
-        const response = await fetch(`http://localhost:8081/reviews/update/${reviewId}`, {
+        const response = await fetch(`${API_BASE}/reviews/update/${reviewId}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',

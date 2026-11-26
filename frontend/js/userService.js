@@ -1,5 +1,5 @@
 // Regular User Service
-const API_BASE_URL = 'http://localhost:8081/api/regular-user';
+const API_BASE_URL = `${API_BASE}/api/regular-user`;
 
 class UserService {
     static async register(userData) {

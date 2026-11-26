@@ -153,7 +153,7 @@ export async function handlePaymentSubmission(userId, paymentMethod, orderAddres
         try {
             for (const oi of orderItems) {
                 try {
-                    const bookResp = await fetch(`http://localhost:8081/api/book/read/${oi.bookId}`);
+                    const bookResp = await fetch(`${API_BASE}/api/book/read/${oi.bookId}`);
                     if (!bookResp.ok) continue;
                     const book = await bookResp.json();
                     // Dispatch a client-side event with the book info and quantity sold

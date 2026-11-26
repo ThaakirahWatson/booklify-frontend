@@ -1,12 +1,12 @@
 // orderService.js
 // Handles API calls for order endpoints
 
-const ORDER_API_BASE = 'http://localhost:8081/api/orders';
+const ORDER_API_BASE = `${API_BASE}/api/orders`;
 
 export async function createOrder(order) {
     const response = await fetch(`${ORDER_API_BASE}/create`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(),
         body: JSON.stringify(order)
     });
     if (!response.ok) {
@@ -36,7 +36,7 @@ let lastKnownStatuses = new Map();
 // Function to fetch order items for a specific order
 async function fetchOrderItemsByOrder(orderId) {
     try {
-        const response = await fetch(`http://localhost:8081/api/orderItems/getByOrderId/${orderId}`);
+        const response = await fetch(`${API_BASE}/api/orderItems/getByOrderId/${orderId}`, { headers: getAuthHeaders(false) });
         if (!response.ok) return [];
         return await response.json();
     } catch (error) {
@@ -84,50 +84,5 @@ export async function initializeKnownStatuses(orders) {
 }
 
 export async function getOrdersByUserId(userId) {
-    try {
-        console.log('Fetching orders for userId:', userId);
-        
-        // Get the authentication token if available
-        const token = localStorage.getItem('booklifyToken');
-        console.log('Auth token available:', !!token);
-        if (token) {
-            console.log('Token preview:', token.substring(0, 20) + '...');
-        } else {
-            console.warn('No authentication token found in localStorage');
-        }
-        
-        const headers = {
-            'Content-Type': 'application/json'
-        };
-        
-        // Note: The /getByUserId endpoint may not require authentication
-        // Commenting out auth header for testing
-        // if (token) {
-        //     headers['Authorization'] = `Bearer ${token}`;
-        // }
-        
-        const url = `${ORDER_API_BASE}/getByUserId/${userId}`;
-        console.log('Making request to:', url);
-        console.log('Request headers:', headers);
-        
-        const response = await fetch(url, {
-            method: 'GET',
-            headers: headers
-        });
-        
-        console.log('Response status:', response.status);
-        
-        if (!response.ok) {
-            const errorText = await response.text();
-            console.error('Error response:', errorText);
-            throw new Error(`Failed to fetch orders: ${response.status} ${response.statusText}`);
-        }
-        
-        const orders = await response.json();
-        console.log('Fetched orders:', orders);
-        return orders;
-    } catch (error) {
-        console.error('Error fetching orders:', error);
-        return [];
-    }
+    return apiFetch(`/api/orders/getByUserId/${userId}`);
 }

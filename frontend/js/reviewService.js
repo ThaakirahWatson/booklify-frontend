@@ -1,5 +1,5 @@
 // Review Service for Booklify
-const REVIEW_API_BASE_URL = 'http://localhost:8081/reviews';
+const REVIEW_API_BASE_URL = `${API_BASE}/reviews`;
 
 class ReviewService {
     static async createReview(reviewData) {

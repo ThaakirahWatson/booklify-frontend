@@ -190,7 +190,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             // Send to backend
-            const response = await fetch('http://localhost:8081/api/book/create', {
+            const response = await fetch(`${API_BASE}/api/book/create`, {
                 method: 'POST',
                 body: formData
             });

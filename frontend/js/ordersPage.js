@@ -1,7 +1,7 @@
 // ordersPage.js - Fetch and display orders and order items for the logged-in user
 
-const ORDERS_API_BASE_URL = 'http://localhost:8081/api/orders';
-const ORDER_ITEMS_API_BASE_URL = 'http://localhost:8081/api/orderItems';
+const ORDERS_API_BASE_URL = `${API_BASE}/api/orders`;
+const ORDER_ITEMS_API_BASE_URL = `${API_BASE}/api/orderItems`;
 
 const userId = localStorage.getItem('booklifyUserId');
 const ordersContainer = document.getElementById('ordersContainer');
@@ -34,13 +34,13 @@ function checkForInvoiceTriggers(orderId, oldStatus, newStatus) {
 }
 
 async function fetchOrdersByUser(userId) {
-    const response = await fetch(`${ORDERS_API_BASE_URL}/getByUserId/${userId}`);
+    const response = await fetch(`${ORDERS_API_BASE_URL}/getByUserId/${userId}`, { headers: getAuthHeaders(false) });
     if (!response.ok) return [];
     return await response.json();
 }
 
 async function fetchOrderItemsByOrder(orderId) {
-    const response = await fetch(`${ORDER_ITEMS_API_BASE_URL}/getByOrderId/${orderId}`);
+    const response = await fetch(`${ORDER_ITEMS_API_BASE_URL}/getByOrderId/${orderId}`, { headers: getAuthHeaders(false) });
     if (!response.ok) return [];
     return await response.json();
 }

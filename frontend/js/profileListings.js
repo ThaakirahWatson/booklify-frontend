@@ -1,10 +1,10 @@
 // profileListings.js - Show user's uploaded books under My Listings
 
-const BOOK_API_BASE_URL = 'http://localhost:8081/api/book';
+const BOOK_API_BASE_URL = `${API_BASE}/api/book`;
 
 async function getUserListings(userId) {
     // Use backend endpoint to get books by userId
-    const response = await fetch(`${BOOK_API_BASE_URL}/user/${userId}`);
+    const response = await fetch(`${BOOK_API_BASE_URL}/user/${userId}`, { headers: getAuthHeaders(false) });
     if (!response.ok) return [];
     return await response.json();
 }

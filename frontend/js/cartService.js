@@ -1,14 +1,8 @@
 // cartService.js - Handles cart API calls to backend
 
-const CART_API_BASE = 'http://localhost:8081/api/cart';
+const CART_API_BASE = `${API_BASE}/api/cart`;
 
-function getAuthHeaders(contentType = true) {
-    const token = localStorage.getItem('booklifyToken');
-    const headers = {};
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-    if (contentType) headers['Content-Type'] = 'application/json';
-    return headers;
-}
+// getAuthHeaders() comes from api.js
 
 export const CartService = {
 

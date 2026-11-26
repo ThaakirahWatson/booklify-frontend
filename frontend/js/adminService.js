@@ -1,5 +1,5 @@
 // Admin API Service
-const API_BASE_URL = 'http://localhost:8081/api/admins';
+const API_BASE_URL = `${API_BASE}/api/admins`;
 
 class AdminService {
     // Update book by ID

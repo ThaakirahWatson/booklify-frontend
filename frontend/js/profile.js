@@ -4,7 +4,7 @@ import { getOrdersByUserId, checkForStatusUpdates, initializeKnownStatuses } fro
 // Function to fetch order items for a specific order
 async function fetchOrderItemsByOrder(orderId) {
     try {
-        const response = await fetch(`http://localhost:8081/api/orderItems/getByOrderId/${orderId}`);
+        const response = await fetch(`${API_BASE}/api/orderItems/getByOrderId/${orderId}`, { headers: getAuthHeaders(false) });
         if (!response.ok) return [];
         return await response.json();
     } catch (error) {
@@ -534,8 +534,8 @@ async function submitReview(reviewData, existingReview) {
     const isEditing = existingReview && (existingReview.reviewId || existingReview.reviewID);
     const reviewId = existingReview?.reviewId || existingReview?.reviewID;
     const url = isEditing
-        ? `http://localhost:8081/reviews/update/${reviewId}`
-        : 'http://localhost:8081/reviews/create';
+        ? `${API_BASE}/reviews/update/${reviewId}`
+        : `${API_BASE}/reviews/create`;
     const method = isEditing ? 'PUT' : 'POST';
 
     const token = localStorage.getItem('booklifyToken');

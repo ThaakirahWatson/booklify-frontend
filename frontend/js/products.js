@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Use the first book's image (they should all be the same book)
         const firstBook = books[0] || {};
-        const imageUrl = `http://localhost:8081/api/book/image/${firstBook.bookID || firstBook.bookId || firstBook.id || ''}`;
+        const imageUrl = `${API_BASE}/api/book/image/${firstBook.bookID || firstBook.bookId || firstBook.id || ''}`;
         
         // Determine price display or sold-out state
         let priceDisplay;
@@ -132,7 +132,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Function to fetch all books
     const fetchAllBooks = async () => {
         try {
-            const response = await fetch('http://localhost:8081/api/book/getAll');
+            const response = await fetch(`${API_BASE}/api/book/getAll`);
             if (!response.ok) {
                 if (response.status === 204) { // No content
                     renderBooks([]);
@@ -155,7 +155,7 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         try {
-            const response = await fetch(`http://localhost:8081/api/book/search/title?query=${encodeURIComponent(query)}`);
+            const response = await fetch(`${API_BASE}/api/book/search/title?query=${encodeURIComponent(query)}`);
             if (!response.ok) {
                 if (response.status === 204) { // No content
                     renderBooks([]);

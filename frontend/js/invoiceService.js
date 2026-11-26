@@ -116,7 +116,7 @@ class InvoiceService {
             if (order.shippingAddressId) {
                 console.log('Found shippingAddressId:', order.shippingAddressId, '- attempting to fetch address');
                 try {
-                    const addressResponse = await fetch(`http://localhost:8081/api/addresses/${order.shippingAddressId}`);
+                    const addressResponse = await fetch(`${API_BASE}/api/addresses/${order.shippingAddressId}`, { headers: getAuthHeaders(false) });
                     if (addressResponse.ok) {
                         const addressData = await addressResponse.json();
                         console.log('Fetched address data:', addressData);
@@ -820,7 +820,7 @@ class InvoiceService {
     static async fetchOrderById(orderId) {
         // First try to get all orders for the current user
         const userId = localStorage.getItem('booklifyUserId');
-        const ordersResponse = await fetch(`http://localhost:8081/api/orders/getByUserId/${userId}`);
+        const ordersResponse = await fetch(`${API_BASE}/api/orders/getByUserId/${userId}`, { headers: getAuthHeaders(false) });
         
         if (!ordersResponse.ok) throw new Error('Failed to fetch user orders');
         
@@ -838,7 +838,7 @@ class InvoiceService {
      */
     static async fetchOrderItemsByOrderId(orderId) {
         // Use the same endpoint as ordersPage.js without authentication
-        const response = await fetch(`http://localhost:8081/api/orderItems/getByOrderId/${orderId}`);
+        const response = await fetch(`${API_BASE}/api/orderItems/getByOrderId/${orderId}`, { headers: getAuthHeaders(false) });
         
         if (!response.ok) throw new Error('Failed to fetch order items');
         return await response.json();

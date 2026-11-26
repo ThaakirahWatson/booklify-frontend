@@ -85,7 +85,7 @@ class EmailService {
             });
             
             // Send to Spring Boot API endpoint
-            const response = await fetch('http://localhost:8081/api/emails/send-invoice', {
+            const response = await fetch(`${API_BASE}/api/emails/send-invoice`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -777,7 +777,7 @@ class EmailService {
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 2000); // 2 second timeout
             
-            const response = await fetch('http://localhost:8081/api/emails/send-invoice', {
+            const response = await fetch(`${API_BASE}/api/emails/send-invoice`, {
                 method: 'HEAD', // Just check if endpoint exists
                 signal: controller.signal,
                 headers: {
