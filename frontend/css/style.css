@@ -256,7 +256,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .footer-section .brand-text {
-    color: var(--booklify-purple);
+    color: #b9a3f0; /* light purple: 7:1 on the dark footer */
 }
 
 .footer-link {
@@ -273,7 +273,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .footer-social {
-    color: var(--booklify-purple);
+    color: #b9a3f0;
     font-size: 1.5rem;
     transition: all 0.3s ease;
     margin-right: 0.5rem;
@@ -284,7 +284,7 @@ h1, h2, h3, h4, h5, h6 {
     transform: translateY(-2px);
 }
 
-.footer-section h6 {
+.footer-section h2 {
     color: var(--booklify-accent);
     font-weight: 700;
     margin-bottom: 1.5rem;
