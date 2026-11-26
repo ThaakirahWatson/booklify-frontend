@@ -154,7 +154,6 @@ function clearAddressForm() {
     formFields.forEach(fieldId => {
         const field = document.getElementById(fieldId);
         if (field) {
-            const oldValue = field.value;
             field.value = '';
             field.defaultValue = '';
             field.setAttribute('value', '');
@@ -164,17 +163,12 @@ function clearAddressForm() {
             field.disabled = false;
             field.readOnly = false;
             
-            // Force clear any browser autocomplete
-            field.autocomplete = 'off';
-            
             // Remove any error messages
             const errorDiv = field.nextElementSibling;
             if (errorDiv?.classList.contains('invalid-feedback')) {
                 errorDiv.remove();
             }
-            
-            if (oldValue) {
-            }
+
         } else {
             console.warn(`Field ${fieldId} not found`);
         }
