@@ -237,8 +237,6 @@ function updateStatusElements(statusUpdates) {
             
             // Add new status class
             statusElement.classList.add(getStatusBadgeClass(update.newStatus));
-            
-        } else {
         }
     });
 }

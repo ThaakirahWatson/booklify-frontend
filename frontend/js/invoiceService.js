@@ -44,9 +44,7 @@ class InvoiceService {
                 
                 if (addressData.orderId == order.orderId) { // Use == instead of === for type-flexible comparison
                     sessionOrderAddress = addressData.deliveryAddress;
-                } else {
                 }
-            } else {
             }
         } catch (e) {
             console.warn('Could not parse session address data:', e);
@@ -108,7 +106,6 @@ class InvoiceService {
                     console.error('Error fetching address:', error);
                     customerAddress = 'Address fetch failed';
                 }
-            } else {
             }
         }
         

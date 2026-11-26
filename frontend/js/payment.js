@@ -145,11 +145,7 @@ export async function handlePaymentSubmission(userId, paymentMethod, orderAddres
 document.addEventListener('DOMContentLoaded', () => {
     // Load checkout data if available
     const checkoutData = JSON.parse(sessionStorage.getItem('checkoutData') || '{}');
-    
-    // Display checkout info if available
-    if (checkoutData.name) {
-    }
-    
+
     // Handle form submission
     const paymentForm = document.getElementById('dummyPaymentForm');
     if (paymentForm) {

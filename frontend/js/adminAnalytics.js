@@ -48,10 +48,6 @@ class AdminAnalytics {
             });
 
 
-            // Log sample order data for debugging
-            if (enhancedOrders.length > 0) {
-            }
-
             // Create analytics sections
             this.createAnalyticsHTML();
             
@@ -235,8 +231,7 @@ class AdminAnalytics {
             
             this.charts.revenue = ChartService.createRevenueChart('revenueChart', revenueData);
             
-            if (this.charts.revenue) {
-            } else {
+            if (!this.charts.revenue) {
                 console.error('Revenue chart creation returned null');
             }
         } catch (error) {

@@ -575,11 +575,9 @@ class AdminService {
                 console.warn('Failed to fetch order items for activities:', error.message);
             }
 
-            // If no real activities found, return an empty list so the UI can show the empty state
+            // If no real activities are found the empty list is returned so the UI can show the empty state
             // (Avoid adding hard-coded or sample activities here.)
-            if (activities.length === 0) {
-            }
-            
+
             // Sort all activities by date (newest first) and limit results
             activities.sort((a, b) => {
                 const dateA = new Date(a.date || 0);

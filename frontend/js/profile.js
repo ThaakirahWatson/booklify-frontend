@@ -215,8 +215,6 @@ function updateStatusBadges(statusUpdates) {
             // Add new status classes
             const newClasses = getStatusBadgeClass(update.newStatus).split(' ');
             newClasses.forEach(cls => badge.classList.add(cls));
-            
-        } else {
         }
     });
 }

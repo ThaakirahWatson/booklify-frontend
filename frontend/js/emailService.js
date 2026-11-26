@@ -718,12 +718,6 @@ class EmailService {
                 return false;
             }
             
-            // Quick backend availability check
-            const backendAvailable = await this.checkBackendEmailService();
-            if (backendAvailable) {
-            } else {
-            }
-            
             // Generate invoice data using InvoiceService
             const invoiceData = await window.InvoiceService.generateInvoiceDataOnly(orderId, userData);
             const invoiceHTML = window.InvoiceService.generateInvoiceHTML(invoiceData);
@@ -738,34 +732,6 @@ class EmailService {
         } catch (error) {
             console.error('Auto-invoice sending failed:', error);
             this.createNotification('danger', '❌ Invoice Error', `Failed to process invoice for order #${orderId}`, 8000);
-            return false;
-        }
-    }
-
-    /**
-     * Check if backend email service is available
-     * @returns {Promise<boolean>} Backend availability
-     */
-    static async checkBackendEmailService() {
-        try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 2000); // 2 second timeout
-            
-            const response = await fetch(`${API_BASE}/api/emails/send-invoice`, {
-                method: 'HEAD', // Just check if endpoint exists
-                signal: controller.signal,
-                headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('booklifyToken')}`
-                }
-            });
-            
-            clearTimeout(timeoutId);
-            
-            // Even if unauthorized, it means the endpoint exists
-            return response.status !== 404;
-            
-        } catch (error) {
-            // Network error, timeout, or 404 - backend not available
             return false;
         }
     }
