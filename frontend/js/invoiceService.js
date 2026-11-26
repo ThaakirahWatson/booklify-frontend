@@ -854,7 +854,7 @@ class InvoiceService {
     static showToast(type, message) {
         // Use existing toast system if available, otherwise use alert
         if (typeof showToast === 'function') {
-            showToast(message, type);
+            showToast(message, type === 'error' ? 'danger' : type); // toastHelper uses Bootstrap's danger
         } else {
             if (window.showToast) window.showToast(message, 'info'); else alert(message);
         }

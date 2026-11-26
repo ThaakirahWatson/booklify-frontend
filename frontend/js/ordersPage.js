@@ -23,7 +23,7 @@ function checkForInvoiceTriggers(orderId, oldStatus, newStatus) {
                 .then(sent => {
                     if (sent) {
                         console.log(`Auto-invoice sent for order ${orderId}`);
-                        showToast('success', `Invoice sent to ${userData.email} for order #${orderId}`);
+                        showToast(`Invoice sent to ${userData.email} for order #${orderId}`, 'success');
                     }
                 })
                 .catch(error => {
@@ -484,7 +484,7 @@ function showErrorModal(message) {
 async function generateInvoice(orderId) {
     try {
         // Show loading state
-        showToast('info', 'Generating invoice...');
+        showToast('Generating invoice...', 'info');
         
         // Get user information with fallback
         const userId = localStorage.getItem('booklifyUserId');
@@ -507,11 +507,11 @@ async function generateInvoice(orderId) {
         // Generate and display invoice
         await InvoiceService.generateAndDisplayInvoice(orderId, userData);
         
-        showToast('success', 'Invoice generated successfully!');
+        showToast('Invoice generated successfully!', 'success');
         
     } catch (error) {
         console.error('Error generating invoice:', error);
-        showToast('error', 'Failed to generate invoice. Please try again.');
+        showToast('Failed to generate invoice. Please try again.', 'danger');
     }
 }
 
@@ -531,46 +531,3 @@ async function updateOrderAddress(orderId, newAddress) {
 
 // Make function available globally for console access
 window.updateOrderAddress = updateOrderAddress;
-
-// Function to show toast notifications
-function showToast(type, message) {
-    // Create toast container if it doesn't exist
-    let toastContainer = document.getElementById('toastContainer');
-    if (!toastContainer) {
-        toastContainer = document.createElement('div');
-        toastContainer.id = 'toastContainer';
-        toastContainer.className = 'position-fixed top-0 end-0 p-3';
-        toastContainer.style.zIndex = '1055';
-        document.body.appendChild(toastContainer);
-    }
-    
-    const toastId = 'toast-' + Date.now();
-    const toastTypes = {
-        success: { class: 'bg-success', icon: 'bi-check-circle-fill' },
-        error: { class: 'bg-danger', icon: 'bi-x-circle-fill' },
-        warning: { class: 'bg-warning', icon: 'bi-exclamation-triangle-fill' },
-        info: { class: 'bg-info', icon: 'bi-info-circle-fill' }
-    };
-    
-    const toastType = toastTypes[type] || toastTypes.success;
-    
-    const toastHtml = `
-        <div id="${toastId}" class="toast text-white ${toastType.class}" role="alert" aria-live="assertive" aria-atomic="true">
-            <div class="toast-body d-flex align-items-center">
-                <i class="bi ${toastType.icon} me-2"></i>
-                ${escapeHtml(message)}
-            </div>
-        </div>
-    `;
-    
-    toastContainer.insertAdjacentHTML('beforeend', toastHtml);
-    
-    const toastElement = document.getElementById(toastId);
-    const toast = new bootstrap.Toast(toastElement, { delay: 3000 });
-    toast.show();
-    
-    // Remove toast after it's hidden
-    toastElement.addEventListener('hidden.bs.toast', function() {
-        this.remove();
-    });
-}
