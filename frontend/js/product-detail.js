@@ -212,7 +212,7 @@ class ProductDetailController {
 
     showError(message) {
         if (this.productDetailContainer) {
-            this.productDetailContainer.innerHTML = `<div class="alert alert-danger text-center">${message}</div>`;
+            this.productDetailContainer.innerHTML = `<div class="alert alert-danger text-center">${escapeHtml(message)}</div>`;
         }
     }
 
@@ -229,21 +229,21 @@ class ProductDetailController {
             <div class="row g-5">
                 <div class="col-lg-5">
                     <div class="product-image-container">
-                        <img id="bookImage" src="${imageUrl}" alt="${book.title}" class="img-fluid rounded shadow-sm">
+                        <img id="bookImage" src="${imageUrl}" alt="${escapeHtml(book.title)}" class="img-fluid rounded shadow-sm">
                     </div>
                 </div>
                 <div class="col-lg-7">
-                    <h1 class="fw-bold" id="bookTitle">${book.title}</h1>
-                    <p class="text-muted fs-5 mb-2" id="bookAuthor">by ${book.author}</p>
+                    <h1 class="fw-bold" id="bookTitle">${escapeHtml(book.title)}</h1>
+                    <p class="text-muted fs-5 mb-2" id="bookAuthor">by ${escapeHtml(book.author)}</p>
                     <div class="mb-2">
-                        <span class="text-muted small" id="bookPublisher">${book.publisher || 'Unknown Publisher'}</span>
-                        ${book.isbn ? `<br><span class="text-muted small" id="bookIsbn">ISBN: ${book.isbn}</span>` : ''}
-                        <br><span class="text-muted small">${book.publicationYear || 'Unknown Year'}</span>
+                        <span class="text-muted small" id="bookPublisher">${escapeHtml(book.publisher || 'Unknown Publisher')}</span>
+                        ${book.isbn ? `<br><span class="text-muted small" id="bookIsbn">ISBN: ${escapeHtml(book.isbn)}</span>` : ''}
+                        <br><span class="text-muted small">${escapeHtml(book.publicationYear || 'Unknown Year')}</span>
                     </div>
 
                     <div class="mb-4">
                         <h5 class="fw-bold">Description</h5>
-                        <p id="bookDescription">${book.description || 'No description provided.'}</p>
+                        <p id="bookDescription">${escapeHtml(book.description || 'No description provided.')}</p>
                     </div>
 
                     <!-- Condition Selection Section -->
@@ -387,13 +387,13 @@ class ProductDetailController {
                 : `<div class="text-success fw-bold">${quantity} Available</div>`;
 
             // View options button only (no add-to-cart or favorite)
-            const viewBtnHtml = `<button class="btn btn-outline-secondary btn-sm view-sellers-btn" data-condition="${condition}"><i class="bi bi-eye me-1"></i> VIEW OPTIONS</button>`;
+            const viewBtnHtml = `<button class="btn btn-outline-secondary btn-sm view-sellers-btn" data-condition="${escapeHtml(condition)}"><i class="bi bi-eye me-1"></i> VIEW OPTIONS</button>`;
 
             html += `
-                <div class="condition-option border rounded mb-3 p-3" data-condition="${condition}">
+                <div class="condition-option border rounded mb-3 p-3" data-condition="${escapeHtml(condition)}">
                     <div class="row align-items-center">
                         <div class="col-md-3">
-                            <h6 class="fw-bold text-${details.color} mb-1">${condition}</h6>
+                            <h6 class="fw-bold text-${details.color} mb-1">${escapeHtml(condition)}</h6>
                             ${availabilityHtml}
                         </div>
                         <div class="col-md-4">
@@ -425,26 +425,26 @@ class ProductDetailController {
             <div class="row g-5">
                 <div class="col-lg-5">
                     <div class="product-image-container">
-                        <img id="bookImage" src="${imageUrl}" alt="${book.title}" class="img-fluid rounded shadow-sm">
+                        <img id="bookImage" src="${imageUrl}" alt="${escapeHtml(book.title)}" class="img-fluid rounded shadow-sm">
                     </div>
                 </div>
                 <div class="col-lg-7">
-                    <h1 class="fw-bold" id="bookTitle">${book.title}</h1>
-                    <p class="text-muted fs-5 mb-2" id="bookAuthor">by ${book.author}</p>
+                    <h1 class="fw-bold" id="bookTitle">${escapeHtml(book.title)}</h1>
+                    <p class="text-muted fs-5 mb-2" id="bookAuthor">by ${escapeHtml(book.author)}</p>
                     <div class="d-flex align-items-center mb-4">
-                         <span class="badge bg-secondary me-2" id="bookCondition">${book.condition}</span>
-                         ${book.isbn ? `<span class="text-muted small" id="bookIsbn">ISBN: ${book.isbn}</span>` : ''}
+                         <span class="badge bg-secondary me-2" id="bookCondition">${escapeHtml(book.condition)}</span>
+                         ${book.isbn ? `<span class="text-muted small" id="bookIsbn">ISBN: ${escapeHtml(book.isbn)}</span>` : ''}
                     </div>
 
                     <h2 class="text-purple fw-bold mb-4" id="bookPrice">R${book.price.toFixed(2)}</h2>
                     
                     <div class="mb-4">
                         <h5 class="fw-bold">Description</h5>
-                        <p id="bookDescription">${book.description || 'No description provided.'}</p>
+                        <p id="bookDescription">${escapeHtml(book.description || 'No description provided.')}</p>
                     </div>
 
                     <div class="book-meta border-top pt-3">
-                        <p class="mb-1"><strong class="me-2">Publisher:</strong><span id="bookPublisher">${book.publisher || 'N/A'}</span></p>
+                        <p class="mb-1"><strong class="me-2">Publisher:</strong><span id="bookPublisher">${escapeHtml(book.publisher || 'N/A')}</span></p>
                         <p class="mb-1"><strong class="me-2">Date Listed:</strong><span id="bookUploadedDate">${uploadedDate}</span></p>
                     </div>
 
@@ -713,7 +713,7 @@ class ProductDetailController {
         // Generate seller options HTML
         let sellersHtml = `
             <div class="mb-3">
-                <p class="text-muted mb-3">Choose from ${sellersWithStock.length} seller${sellersWithStock.length > 1 ? 's' : ''} currently in stock offering this book in ${condition} condition:</p>
+                <p class="text-muted mb-3">Choose from ${sellersWithStock.length} seller${sellersWithStock.length > 1 ? 's' : ''} currently in stock offering this book in ${escapeHtml(condition)} condition:</p>
             </div>
         `;
 
@@ -727,7 +727,7 @@ class ProductDetailController {
                     <div class="row align-items-center">
                         <div class="col-md-2">
                             ${isLowestPrice ? '<span class="badge bg-success mb-2">Best Price</span><br>' : ''}
-                            <small class="text-muted">Seller #${book.userID || 'Unknown'}</small>
+                            <small class="text-muted">Seller #${escapeHtml(book.userID || 'Unknown')}</small>
                             <div class="mt-1 small ${sellerAvail > 0 ? 'text-success' : 'text-danger'}">${sellerAvail > 0 ? sellerAvail + ' available' : 'Out of stock'}</div>
                         </div>
                         <div class="col-md-3">
@@ -735,12 +735,12 @@ class ProductDetailController {
                             <small class="text-muted">Listed: ${uploadDate}</small>
                         </div>
                         <div class="col-md-4">
-                            <p class="mb-1 small">${book.description ? book.description.substring(0, 80) + (book.description.length > 80 ? '...' : '') : 'No additional description'}</p>
+                            <p class="mb-1 small">${book.description ? escapeHtml(book.description.substring(0, 80) + (book.description.length > 80 ? '...' : '')) : 'No additional description'}</p>
                         </div>
                         <div class="col-md-3">
                             <button class="btn ${isLowestPrice ? 'btn-success' : 'btn-purple'} btn-sm w-100 select-seller-btn" 
                                     data-book-id="${book.bookID}" 
-                                    data-condition="${condition}"
+                                    data-condition="${escapeHtml(condition)}"
                                     data-price="${book.price}"
                                     ${sellerAvail <= 0 ? 'disabled aria-disabled="true"' : ''}>
                                 <i class="bi bi-cart-plus me-1"></i> 
@@ -907,11 +907,11 @@ class ProductDetailController {
                 <div class="stars text-warning">
                     ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}
                 </div>
-                <span class="fw-semibold">${reviewerName}</span>
+                <span class="fw-semibold">${escapeHtml(reviewerName)}</span>
             </div>
             ${actionButtons}
         </div>
-        <p class="review-text">${this.escapeHtml(review.reviewComment)}</p>
+        <p class="review-text">${escapeHtml(review.reviewComment)}</p>
     `;
 
         // Setup event listeners for edit/delete buttons
@@ -972,18 +972,6 @@ class ProductDetailController {
             console.error('Failed to delete review:', error);
             if (window.showToast) window.showToast('Failed to delete review: ' + error.message, 'danger'); else alert('Failed to delete review: ' + error.message);
         }
-    }
-
-    //Escape HTML to prevent XSS
-    escapeHtml(str) {
-        if (str === null || str === undefined) return '';
-        return String(str).replace(/[&<>"']/g, s => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        }[s]));
     }
 
 
@@ -1229,10 +1217,10 @@ class ProductDetailController {
                     ${type === 'success' ? '✓' : type === 'error' ? '✗' : 'ℹ'} 
                     ${type === 'success' ? 'Success' : type === 'error' ? 'Error' : 'Info'}
                 </strong>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
             </div>
             <div class="toast-body">
-                ${message}
+                ${escapeHtml(message)}
             </div>
         `;
 

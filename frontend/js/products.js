@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const conditions = Array.from(new Set(books.map(book => book.condition)));
         const conditionBadges = conditions.slice(0, 3).map(condition => {
             const colorClass = getConditionColorClass(condition);
-            return `<span class="badge ${colorClass} me-1">${condition}</span>`;
+            return `<span class="badge ${colorClass} me-1">${escapeHtml(condition)}</span>`;
         }).join('');
         
         const extraConditions = conditions.length > 3 ? `<span class="text-muted">+${conditions.length - 3} more</span>` : '';
@@ -66,17 +66,6 @@ document.addEventListener('DOMContentLoaded', function() {
             'FAIR': 'bg-danger'
         };
         return conditionColors[(condition || '').toUpperCase()] || 'bg-secondary';
-    };
-
-    // Helper to escape HTML
-    const escapeHtml = (unsafe) => {
-        if (unsafe === null || typeof unsafe === 'undefined') return '';
-        return String(unsafe)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
     };
 
     // Function to group books by title

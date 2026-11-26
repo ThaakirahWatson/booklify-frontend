@@ -87,7 +87,7 @@ class AdminAnalytics {
                 analyticsContainer.innerHTML = `
                     <div class="alert alert-danger" role="alert">
                         <i class="bi bi-exclamation-triangle me-2"></i>
-                        <strong>Error loading analytics data:</strong> ${error.message}
+                        <strong>Error loading analytics data:</strong> ${escapeHtml(error.message)}
                         <button class="btn btn-sm btn-outline-danger ms-2" onclick="window.adminAnalytics.refreshData()">
                             <i class="bi bi-arrow-clockwise me-1"></i>Retry
                         </button>

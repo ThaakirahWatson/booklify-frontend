@@ -208,8 +208,8 @@ class MyReviewsController {
                     <div class="col-md-10">
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <div>
-                                <h5 class="mb-1">${review.book?.title || 'Unknown Book'}</h5>
-                                <p class="text-muted mb-1">${review.book?.author || 'Unknown Author'}</p>
+                                <h5 class="mb-1">${escapeHtml(review.book?.title || 'Unknown Book')}</h5>
+                                <p class="text-muted mb-1">${escapeHtml(review.book?.author || 'Unknown Author')}</p>
                                 <div class="text-warning mb-2">
                                     <span style="font-size: 1.2rem;">${stars}</span>
                                     <span class="text-muted ms-2">${review.reviewRating}/5</span>
@@ -233,7 +233,7 @@ class MyReviewsController {
                                 </ul>
                             </div>
                         </div>
-                        <p class="mb-2">${this.escapeHtml(review.reviewComment)}</p>
+                        <p class="mb-2">${escapeHtml(review.reviewComment)}</p>
                         <small class="text-muted">
                             <i class="bi bi-calendar me-1"></i>Reviewed on ${reviewDate}
                         </small>
@@ -288,12 +288,6 @@ class MyReviewsController {
         }
     }
 
-    escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-    }
-
     showNotification(message, type = 'info') {
         // Remove any existing notifications
         const existingNotification = document.getElementById('notificationToast');
@@ -315,10 +309,10 @@ class MyReviewsController {
                     ${type === 'success' ? '✓' : type === 'error' ? '✗' : 'ℹ'} 
                     ${type === 'success' ? 'Success' : type === 'error' ? 'Error' : 'Info'}
                 </strong>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
             </div>
             <div class="toast-body">
-                ${message}
+                ${escapeHtml(message)}
             </div>
         `;
 

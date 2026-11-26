@@ -357,7 +357,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const alertDiv = document.createElement('div');
         alertDiv.className = 'lilac-alert success';
         alertDiv.innerHTML = `
-            <span>${message}</span>
+            <span>${escapeHtml(message)}</span>
             <button type="button" class="alert-close">&times;</button>
         `;
         
@@ -383,7 +383,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const alertDiv = document.createElement('div');
         alertDiv.className = 'lilac-alert error';
         alertDiv.innerHTML = `
-            <span>${message}</span>
+            <span>${escapeHtml(message)}</span>
             <button type="button" class="alert-close">&times;</button>
         `;
         

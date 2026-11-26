@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const isOutOfStock = available <= 0;
         row.innerHTML = `
             <td><img src="../assets/images/book${item.book.bookID || 1}.jpg" alt="Book" class="img-thumbnail" style="width: 60px;"></td>
-            <td>${item.book.title}${isOutOfStock ? '<br><small class="text-danger">Out of stock</small>' : ''}</td>
+            <td>${escapeHtml(item.book.title)}${isOutOfStock ? '<br><small class="text-danger">Out of stock</small>' : ''}</td>
             <td>R${item.book.price}</td>
             <td><input type="number" value="${item.quantity}" min="1" class="form-control form-control-sm cart-qty-input" data-book-id="${item.book.bookID}" data-cart-id="${cart.cartId}" data-available="${available}"></td>
             <td><button class="btn btn-sm btn-danger remove-cart-item-btn" data-book-id="${item.book.bookID}" data-cart-id="${cart.cartId}">Remove</button></td>
@@ -98,7 +98,7 @@ export async function refreshCart(userId) {
             const isOutOfStock = available <= 0;
             row.innerHTML = `
                 <td><img src="../assets/images/book${item.book.bookID || 1}.jpg" alt="Book" class="img-thumbnail" style="width: 60px;"></td>
-                <td>${item.book.title}${isOutOfStock ? '<br><small class="text-danger">Out of stock</small>' : ''}</td>
+                <td>${escapeHtml(item.book.title)}${isOutOfStock ? '<br><small class="text-danger">Out of stock</small>' : ''}</td>
                 <td>R${item.book.price}</td>
                 <td><input type="number" value="${item.quantity}" min="1" class="form-control form-control-sm cart-qty-input" data-book-id="${item.book.bookID}" data-cart-id="${cart.cartId}" data-available="${available}"></td>
                 <td><button class="btn btn-sm btn-danger remove-cart-item-btn" data-book-id="${item.book.bookID}" data-cart-id="${cart.cartId}">Remove</button></td>

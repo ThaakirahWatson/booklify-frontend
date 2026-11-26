@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     cart.cartItems.forEach(item => {
         const li = document.createElement('li');
         li.className = 'list-group-item d-flex justify-content-between align-items-center';
-        li.innerHTML = `${item.book.title} <span>R${item.book.price}</span>`;
+        li.innerHTML = `${escapeHtml(item.book.title)} <span>R${item.book.price}</span>`;
         orderSummaryList.appendChild(li);
         total += item.book.price * item.quantity;
     });

@@ -163,7 +163,7 @@ async function loadOrders(userId) {
         ordersList.innerHTML = `
             <div class="list-group-item text-danger">
                 <i class="fas fa-exclamation-triangle me-2"></i>
-                Failed to load orders. ${err.message || 'Please try again later.'}
+                Failed to load orders. ${escapeHtml(err.message || 'Please try again later.')}
             </div>
         `;
     }
@@ -359,13 +359,15 @@ function showItemSelectionModal(deliveredItems) {
         itemDiv.className = 'list-group-item d-flex justify-content-between align-items-center';
         itemDiv.innerHTML = `
             <div>
-                <strong>${item.book ? item.book.title : 'Unknown Book'}</strong>
+                <strong>${escapeHtml(item.book ? item.book.title : 'Unknown Book')}</strong>
                 <div class="small text-muted">Qty: ${item.quantity} • R${item.price || '0.00'}</div>
             </div>
-            <button class="btn btn-sm btn-warning" onclick="showReviewModal(${item.book ? item.book.bookID : 'null'}, '${item.book ? item.book.title : 'Book'}')">
+            <button type="button" class="btn btn-sm btn-warning">
                 <i class="bi bi-star"></i> Review
             </button>
         `;
+        // Wire the click here rather than inline onclick so a quote in the title can't inject script
+        itemDiv.querySelector('button').addEventListener('click', () => showReviewModal(item.book ? item.book.bookID : null, item.book ? item.book.title : 'Book'));
         itemsList.appendChild(itemDiv);
     });
     
@@ -599,7 +601,7 @@ function showNotification(message, type = 'info') {
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
         </div>
         <div class="toast-body">
-            ${message}
+            ${escapeHtml(message)}
         </div>
     `;
 

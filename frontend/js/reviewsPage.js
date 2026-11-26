@@ -208,13 +208,13 @@ class ReviewsPage {
                             </div>
                         </div>
                         
-                        <h6 class="fw-bold mb-2">${bookTitle}</h6>
-                        <p class="mb-2">${review.reviewComment || review.comment}</p>
+                        <h6 class="fw-bold mb-2">${escapeHtml(bookTitle)}</h6>
+                        <p class="mb-2">${escapeHtml(review.reviewComment || review.comment)}</p>
                         
                         <div class="mb-2">
                             <small class="text-muted">
                                 <i class="bi bi-person me-1"></i>
-                                <strong>User:</strong> ${userName} (${userEmail})
+                                <strong>User:</strong> ${escapeHtml(userName)} (${escapeHtml(userEmail)})
                             </small>
                         </div>
                         
@@ -313,7 +313,7 @@ class ReviewsPage {
                                         id="editReviewComment" 
                                         rows="3" 
                                         required
-                                    >${review.reviewComment || review.comment}</textarea>
+                                    >${escapeHtml(review.reviewComment || review.comment)}</textarea>
                                 </div>
                             </form>
                         </div>

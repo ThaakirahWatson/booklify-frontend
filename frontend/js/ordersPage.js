@@ -93,19 +93,22 @@ function renderOrders(orders) {
                 
                 const isDelivered = item.orderStatus && item.orderStatus.toUpperCase() === 'DELIVERED';
                 const reviewButton = isDelivered ? 
-                    `<button class="btn btn-sm btn-outline-warning ms-2" onclick="openReviewModal(${item.book ? item.book.bookID : 'null'}, '${item.book ? item.book.title : 'Book'}', ${item.orderItemId})">
+                    `<button type="button" class="btn btn-sm btn-outline-warning ms-2 review-item-btn">
                         <i class="bi bi-star"></i> Review
                     </button>` : '';
                 
                 itemLi.innerHTML = `
                     <div>
-                        <strong>${item.book ? item.book.title : 'Book'}</strong> x${item.quantity}
+                        <strong>${escapeHtml(item.book ? item.book.title : 'Book')}</strong> x${item.quantity}
                     </div>
                     <div class="d-flex align-items-center">
                         <span>R${item.price || '0.00'}</span>
                         ${reviewButton}
                     </div>
                 `;
+                // Wire the click here rather than inline onclick so a quote in the title can't inject script
+                const reviewBtn = itemLi.querySelector('.review-item-btn');
+                if (reviewBtn) reviewBtn.addEventListener('click', () => openReviewModal(item.book ? item.book.bookID : null, item.book ? item.book.title : 'Book', item.orderItemId));
                 itemsList.appendChild(itemLi);
             });
         } else {
@@ -413,7 +416,7 @@ function showSuccessModal(message) {
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
-                        ${message}
+                        ${escapeHtml(message)}
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-success" data-bs-dismiss="modal">OK</button>
@@ -450,7 +453,7 @@ function showErrorModal(message) {
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
-                        ${message}
+                        ${escapeHtml(message)}
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-danger" data-bs-dismiss="modal">OK</button>
@@ -555,7 +558,7 @@ function showToast(type, message) {
         <div id="${toastId}" class="toast text-white ${toastType.class}" role="alert" aria-live="assertive" aria-atomic="true">
             <div class="toast-body d-flex align-items-center">
                 <i class="bi ${toastType.icon} me-2"></i>
-                ${message}
+                ${escapeHtml(message)}
             </div>
         </div>
     `;

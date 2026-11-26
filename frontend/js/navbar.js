@@ -72,7 +72,7 @@ class NavbarComponent {
                             <!-- Admin Dropdown -->
                             <li class="nav-item dropdown ms-2">
                                 <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bi bi-person-circle me-1"></i>${adminFirstName}
+                                    <i class="bi bi-person-circle me-1"></i>${escapeHtml(adminFirstName)}
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="adminDropdown">
                                     <li>
@@ -141,7 +141,7 @@ class NavbarComponent {
                             <!-- User Dropdown -->
                             <li class="nav-item dropdown ms-2">
                                 <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bi bi-person-circle me-1"></i>${userFirstName}
+                                    <i class="bi bi-person-circle me-1"></i>${escapeHtml(userFirstName)}
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
                                     <li>

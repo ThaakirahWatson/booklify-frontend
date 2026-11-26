@@ -31,11 +31,11 @@ function renderListings(listings) {
         item.href = `product-detail.html?id=${book.bookID}`;
         item.innerHTML = `
             <div class="d-flex w-100 justify-content-between" style="font-size: 0.95rem;">
-                <span class="fw-semibold" style="font-size: 1rem;">${book.title}</span>
+                <span class="fw-semibold" style="font-size: 1rem;">${escapeHtml(book.title)}</span>
                 <span style="font-size: 0.9rem;">R${book.price}</span>
             </div>
-            <div class="mb-1 text-muted" style="font-size: 0.9rem;">${book.author}</div>
-            <div style="font-size: 0.85rem;">${book.condition || ''}</div>
+            <div class="mb-1 text-muted" style="font-size: 0.9rem;">${escapeHtml(book.author)}</div>
+            <div style="font-size: 0.85rem;">${escapeHtml(book.condition || '')}</div>
         `;
         listingsList.appendChild(item);
     });
@@ -82,11 +82,11 @@ function renderAllListings(listings) {
         item.href = `product-detail.html?id=${book.bookID}`;
         item.innerHTML = `
             <div class="d-flex w-100 justify-content-between" style="font-size: 0.95rem;">
-                <span class="fw-semibold" style="font-size: 1rem;">${book.title}</span>
+                <span class="fw-semibold" style="font-size: 1rem;">${escapeHtml(book.title)}</span>
                 <span style="font-size: 0.9rem;">R${book.price}</span>
             </div>
-            <div class="mb-1 text-muted" style="font-size: 0.9rem;">${book.author}</div>
-            <div style="font-size: 0.85rem;">${book.condition || ''}</div>
+            <div class="mb-1 text-muted" style="font-size: 0.9rem;">${escapeHtml(book.author)}</div>
+            <div style="font-size: 0.85rem;">${escapeHtml(book.condition || '')}</div>
         `;
         listingsList.appendChild(item);
     });
