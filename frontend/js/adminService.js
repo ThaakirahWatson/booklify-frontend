@@ -182,38 +182,6 @@ class AdminService {
         return admin;
     }
 
-    static async register(adminData) {
-        try {
-            const response = await fetch(`${API_BASE_URL}/create`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                credentials: 'include',
-                body: JSON.stringify(adminData)
-            });
-
-            const responseData = await response.text();
-            console.log('Registration response:', response.status, responseData);
-
-            if (!response.ok) {
-                // Try to parse the error message if it's JSON
-                try {
-                    const errorData = JSON.parse(responseData);
-                    throw new Error(errorData.message || 'Registration failed');
-                } catch (e) {
-                    throw new Error(responseData || 'Registration failed');
-                }
-            }
-
-            return responseData ? JSON.parse(responseData) : {};
-        } catch (error) {
-            console.error('Registration error:', error);
-            throw error;
-        }
-    }
-
     static async getAdminProfile(id) {
         try {
             const token = localStorage.getItem('booklifyToken');
