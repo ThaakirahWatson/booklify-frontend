@@ -62,18 +62,22 @@
                         <p id="reviewBookTitle" class="text-muted mb-0"></p>
                     </div>
                     
-                    <div class="mb-3">
-                        <label for="reviewRating" class="form-label fw-bold">Rating</label>
-                        <div class="rating-input d-flex gap-1 mb-2">
-                            <span class="star" data-rating="1">⭐</span>
-                            <span class="star" data-rating="2">⭐</span>
-                            <span class="star" data-rating="3">⭐</span>
-                            <span class="star" data-rating="4">⭐</span>
-                            <span class="star" data-rating="5">⭐</span>
+                    <fieldset class="mb-3">
+                        <legend class="form-label fw-bold fs-6">Rating</legend>
+                        <div class="star-rating-input">
+                            <input type="radio" class="visually-hidden" name="reviewRating" id="reviewRating1" value="1">
+                            <label for="reviewRating1" title="1 star"><span aria-hidden="true">★</span><span class="visually-hidden">1 star</span></label>
+                            <input type="radio" class="visually-hidden" name="reviewRating" id="reviewRating2" value="2">
+                            <label for="reviewRating2" title="2 stars"><span aria-hidden="true">★</span><span class="visually-hidden">2 stars</span></label>
+                            <input type="radio" class="visually-hidden" name="reviewRating" id="reviewRating3" value="3">
+                            <label for="reviewRating3" title="3 stars"><span aria-hidden="true">★</span><span class="visually-hidden">3 stars</span></label>
+                            <input type="radio" class="visually-hidden" name="reviewRating" id="reviewRating4" value="4">
+                            <label for="reviewRating4" title="4 stars"><span aria-hidden="true">★</span><span class="visually-hidden">4 stars</span></label>
+                            <input type="radio" class="visually-hidden" name="reviewRating" id="reviewRating5" value="5">
+                            <label for="reviewRating5" title="5 stars"><span aria-hidden="true">★</span><span class="visually-hidden">5 stars</span></label>
                         </div>
-                        <input type="hidden" id="reviewRating" required>
-                        <div class="form-text">Click the stars to rate</div>
-                    </div>
+                        <div class="form-text">Choose 1 to 5 stars (arrow keys work too)</div>
+                    </fieldset>
                     
                     <div class="mb-3">
                         <label for="reviewComment" class="form-label fw-bold">Review</label>

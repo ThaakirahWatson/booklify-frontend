@@ -302,7 +302,10 @@ window.addEventListener('beforeunload', () => {
     }
 });
 
-document.addEventListener('DOMContentLoaded', loadOrders);
+document.addEventListener('DOMContentLoaded', () => {
+    loadOrders();
+    document.getElementById('submitReview')?.addEventListener('click', submitReview);
+});
 
 // Review Modal Functions
 let currentBookId = null;
@@ -314,37 +317,19 @@ function openReviewModal(bookId, bookTitle, orderItemId) {
     
     // Update modal title
     document.getElementById('reviewModalLabel').textContent = `Review: ${bookTitle}`;
+    document.getElementById('reviewBookTitle').textContent = bookTitle;
     
-    // Reset form
+    // Reset form (also clears the rating radios)
     document.getElementById('reviewForm').reset();
-    resetStarRating();
     
     // Show modal
     const modal = new bootstrap.Modal(document.getElementById('reviewModal'));
     modal.show();
 }
 
-function resetStarRating() {
-    const stars = document.querySelectorAll('.star-rating .star');
-    stars.forEach(star => star.classList.remove('active'));
-    document.getElementById('rating').value = '';
-}
-
-function setRating(rating) {
-    const stars = document.querySelectorAll('.star-rating .star');
-    stars.forEach((star, index) => {
-        if (index < rating) {
-            star.classList.add('active');
-        } else {
-            star.classList.remove('active');
-        }
-    });
-    document.getElementById('rating').value = rating;
-}
-
 async function submitReview() {
-    const rating = document.getElementById('rating').value;
-    const reviewText = document.getElementById('reviewText').value;
+    const rating = document.querySelector('input[name="reviewRating"]:checked')?.value;
+    const reviewText = document.getElementById('reviewComment').value;
     
     if (!rating) {
         showErrorModal('Please select a rating');

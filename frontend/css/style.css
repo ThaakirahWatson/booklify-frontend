@@ -1096,3 +1096,28 @@ h1, h2, h3, h4, h5, h6 {
 .cart-thumb {
     object-fit: cover;
 }
+
+/* Review rating radios (orders.html): native radios, so keyboard and screen readers work */
+.star-rating-input {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.star-rating-input label {
+    font-size: 1.75rem;
+    line-height: 1;
+    color: #6c757d;
+    cursor: pointer;
+}
+
+/* Fill the checked star and every star before it */
+.star-rating-input label:has(~ input:checked),
+.star-rating-input input:checked + label {
+    color: #b8860b;
+}
+
+.star-rating-input input:focus-visible + label {
+    outline: 2px solid var(--booklify-purple);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
