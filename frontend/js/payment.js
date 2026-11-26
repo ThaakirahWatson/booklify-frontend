@@ -109,33 +109,7 @@ export async function handlePaymentSubmission(userId, paymentMethod, orderAddres
             console.warn('Failed to clear cart after payment:', clearErr);
         }
 
-        // 6. Notify front-end pages that inventory changed so they can refresh UI
-        try {
-            const bookIds = orderItems.map(i => i.bookId);
-            window.dispatchEvent(new CustomEvent('inventoryUpdated', { detail: { bookIds } }));
-            console.log('Dispatched inventoryUpdated event for books:', bookIds);
-        } catch (evtErr) {
-            console.warn('Failed to dispatch inventoryUpdated event:', evtErr);
-        }
-
-        // 7. Also perform an immediate client-side availability decrement so UI updates instantly
-        try {
-            for (const oi of orderItems) {
-                try {
-                    const bookResp = await fetch(`${API_BASE}/api/book/read/${oi.bookId}`);
-                    if (!bookResp.ok) continue;
-                    const book = await bookResp.json();
-                    // Dispatch a client-side event with the book info and quantity sold
-                    window.dispatchEvent(new CustomEvent('inventoryUpdatedClient', { detail: { book, quantitySold: oi.quantity } }));
-                } catch (innerErr) {
-                    console.warn('Failed to fetch book for client-side decrement:', innerErr);
-                }
-            }
-        } catch (clientErr) {
-            console.warn('Failed client-side inventory decrement process:', clientErr);
-        }
-
-    // 7. Store the current order's delivery address for invoice generation
+        // 6. Store the current order's delivery address for invoice generation
         const orderAddressData = {
             orderId: savedOrder.orderId,
             deliveryAddress: deliveryAddressString,

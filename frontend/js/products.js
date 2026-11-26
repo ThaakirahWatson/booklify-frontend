@@ -180,50 +180,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initial load of all books
     fetchAllBooks();
 
-    // Expose a refresh method for other modules and listen for inventory updates
+    // Expose a refresh method for other modules
     window.BookList = window.BookList || {};
     window.BookList.refresh = fetchAllBooks;
-
-    window.addEventListener('inventoryUpdated', (e) => {
-        try {
-            console.log('products.js detected inventoryUpdated, refreshing list');
-            fetchAllBooks();
-        } catch (err) {
-            console.warn('Failed to refresh product list on inventoryUpdated:', err);
-        }
-    });
-
-    // Lightweight client-side update to reduce flicker: decrement counts when individual book updates arrive
-    window.addEventListener('inventoryUpdatedClient', (e) => {
-        try {
-            const { book, quantitySold } = e.detail || {};
-            if (!book || (typeof quantitySold === 'undefined' || quantitySold === null)) return;
-
-            // Prefer id-based matching (bookID, bookId or id) — falls back to title when id not present
-            const incomingId = book.bookID ?? book.bookId ?? book.id ?? null;
-            const incomingTitle = (book.title || '').toLowerCase();
-
-            const cards = document.querySelectorAll('.book-card');
-            cards.forEach(card => {
-                try {
-                    const cardId = card.dataset.firstBookId;
-                    let matched = false;
-                    if (incomingId && cardId && String(incomingId) === String(cardId)) matched = true;
-                    if (!matched && incomingTitle) {
-                        const titleEl = card.querySelector('.card-title');
-                        if (titleEl) {
-                            const titleText = titleEl.textContent.trim().toLowerCase();
-                            if (titleText === incomingTitle) matched = true;
-                        }
-                    }
-                    if (!matched) return;
-
-                    // No per-card 'available from' text to update anymore. If you want to update an availability badge or count,
-                    // implement it here (e.g., decrement a numeric counter rendered in the card).
-                } catch (inner) { /* ignore per-card errors */ }
-            });
-        } catch (err) {
-            console.warn('inventoryUpdatedClient handler error (products):', err);
-        }
-    });
 });
