@@ -21,13 +21,14 @@
                     <div class="bg-white rounded shadow p-4">
                         <h2 class="fw-bold mb-3 text-center">Admin Login</h2>
                         <form id="adminLoginForm">
+                            <div class="alert alert-danger d-none" id="adminLoginError" role="alert" aria-live="assertive"></div>
                             <div class="mb-3">
                                 <label for="loginEmail" class="form-label">Email address</label>
                                 <input type="email" class="form-control" id="loginEmail" placeholder="Enter your email" required>
                             </div>
                             <div class="mb-3">
                                 <label for="loginPassword" class="form-label">Password</label>
-                                                                <div class="input-group">
+                                <div class="input-group">
                                     <input type="password" class="form-control custom-input" id="loginPassword" name="loginPassword" required>
                                     <button class="btn btn-outline-primary custom-btn-outline toggle-password" type="button" aria-label="Toggle password visibility">
                                         <i class="bi bi-eye"></i>
@@ -60,12 +61,19 @@
                     e.preventDefault();
                     const email = document.getElementById('loginEmail').value;
                     const password = document.getElementById('loginPassword').value;
+                    const errorEl = document.getElementById('adminLoginError');
+                    const submitBtn = loginForm.querySelector('button[type="submit"]');
 
+                    errorEl.classList.add('d-none');
+                    submitBtn.disabled = true; // prevent double submit
                     try {
                         await AdminService.login(email, password);
                         window.location.href = 'admin-dashboard.html';
                     } catch (error) {
-                        if (window.showToast) window.showToast('Login failed. Please check your credentials.', 'danger'); else alert('Login failed. Please check your credentials.');
+                        errorEl.textContent = 'Login failed. Please check your email and password.';
+                        errorEl.classList.remove('d-none');
+                    } finally {
+                        submitBtn.disabled = false;
                     }
                 });
             }
