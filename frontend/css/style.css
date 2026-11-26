@@ -410,6 +410,23 @@ h1, h2, h3, h4, h5, h6 {
     gap: 2rem;
 }
 
+/* Phones: one column at a time, no fixed min-width (avoids overflow at 360px) */
+@media (max-width: 767.98px) {
+    .login-register-wrapper .login-col,
+    .login-register-wrapper .register-col {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .login-register-wrapper.show-register .login-col {
+        display: none;
+    }
+
+    .login-register-wrapper.show-register .register-col {
+        transform: none;
+    }
+}
+
 /* ========================================
    Review System
    ======================================== */

@@ -260,7 +260,7 @@ function showStatusChangeNotification(statusUpdates) {
     notification.innerHTML = `
         <strong>Order Status Updated!</strong><br>
         ${updateText}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     `;
     
     document.body.appendChild(notification);
@@ -349,7 +349,7 @@ function createItemSelectionModal() {
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Select Item to Review</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <p>Select which book you'd like to review:</p>
@@ -385,7 +385,7 @@ function createReviewModal() {
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="reviewModalTitle">Write a Review</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <form id="reviewForm">
@@ -563,7 +563,7 @@ function showNotification(message, type = 'info') {
                 ${type === 'success' ? '✓' : type === 'error' ? '✗' : 'ℹ'} 
                 ${type === 'success' ? 'Success' : type === 'error' ? 'Error' : 'Info'}
             </strong>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>
         <div class="toast-body">
             ${escapeHtml(message)}

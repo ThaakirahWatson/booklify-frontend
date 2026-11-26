@@ -386,7 +386,7 @@ class EmailService {
                 <div class="modal-content">
                     <div class="modal-header bg-primary text-white">
                         <h5 class="modal-title">📧 Email Setup Guide</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <div class="alert alert-info">
@@ -511,7 +511,7 @@ class EmailService {
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">📋 Copy Invoice Link</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <p>Copy this link to share your invoice:</p>
@@ -650,7 +650,7 @@ class EmailService {
                         <small>${message}</small>
                         ${actionsHTML}
                     </div>
-                    <button type="button" class="btn-close ms-2" data-bs-dismiss="alert"></button>
+                    <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
             </div>
         `;

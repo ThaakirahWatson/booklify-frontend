@@ -55,28 +55,28 @@
                         <li class="nav-item mt-1">
                             <a class="nav-link text-danger" href="#" id="sidebarLogoutBtn"><i class="bi bi-box-arrow-right"></i> Logout</a>
                         </li>
-    <script>
-    // Sidebar logout button triggers the same modal as navbar logout
-    document.addEventListener('DOMContentLoaded', function() {
-        const sidebarLogoutBtn = document.getElementById('sidebarLogoutBtn');
-        const logoutModal = document.getElementById('logoutModal');
-        if (sidebarLogoutBtn && logoutModal) {
-            sidebarLogoutBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                const modal = new bootstrap.Modal(logoutModal);
-                modal.show();
-            });
-        }
-        // On mobile, close the sidebar menu after choosing a section
-        const sidebarMenu = document.getElementById('sidebarMenu');
-        sidebarMenu.querySelectorAll('.nav-link').forEach(link => link.addEventListener('click', () => {
-            bootstrap.Collapse.getInstance(sidebarMenu)?.hide();
-        }));
-    });
-    </script>
                     </ul>
                 </div>
             </nav>
+            <script>
+            // Sidebar logout button triggers the same modal as navbar logout
+            document.addEventListener('DOMContentLoaded', function() {
+                const sidebarLogoutBtn = document.getElementById('sidebarLogoutBtn');
+                const logoutModal = document.getElementById('logoutModal');
+                if (sidebarLogoutBtn && logoutModal) {
+                    sidebarLogoutBtn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const modal = new bootstrap.Modal(logoutModal);
+                        modal.show();
+                    });
+                }
+                // On mobile, close the sidebar menu after choosing a section
+                const sidebarMenu = document.getElementById('sidebarMenu');
+                sidebarMenu.querySelectorAll('.nav-link').forEach(link => link.addEventListener('click', () => {
+                    bootstrap.Collapse.getInstance(sidebarMenu)?.hide();
+                }));
+            });
+            </script>
 
             <!-- Main content -->
             <main id="main-content" class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
@@ -210,8 +210,8 @@
     </div>
 
     <!-- Modals (User and Book) -->
-    <div class="modal fade" id="editUserModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Edit User</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form><input type="hidden" id="editUserId"><div class="mb-3"><label for="editFullName" class="form-label">Full Name</label><input type="text" class="form-control" id="editFullName"></div><div class="mb-3"><label for="editEmail" class="form-label">Email</label><input type="email" class="form-control" id="editEmail"></div></form></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-primary" id="saveUserChanges">Save Changes</button></div></div></div></div>
-    <div class="modal fade" id="editBookModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Edit Book</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form><input type="hidden" id="editBookId"><div class="mb-3"><label for="editBookTitle" class="form-label">Title</label><input type="text" class="form-control" id="editBookTitle"></div><div class="mb-3"><label for="editBookAuthor" class="form-label">Author</label><input type="text" class="form-control" id="editBookAuthor"></div><div class="mb-3"><label for="editBookIsbn" class="form-label">ISBN</label><input type="text" class="form-control" id="editBookIsbn"></div><div class="mb-3"><label for="editBookPrice" class="form-label">Price</label><input type="number" class="form-control" id="editBookPrice"></div><div class="mb-3"><label for="editBookDescription" class="form-label">Description</label><textarea class="form-control" id="editBookDescription" rows="3"></textarea></div><div class="mb-3"><label for="editBookCondition" class="form-label">Condition</label><select class="form-select" id="editBookCondition"><option>EXCELLENT</option><option>GOOD</option><option>FAIR</option></select></div></form></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button type="button" class="btn btn-primary" id="saveBookChanges">Save changes</button></div></div></div></div>
+    <div class="modal fade" id="editUserModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Edit User</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><form><input type="hidden" id="editUserId"><div class="mb-3"><label for="editFullName" class="form-label">Full Name</label><input type="text" class="form-control" id="editFullName"></div><div class="mb-3"><label for="editEmail" class="form-label">Email</label><input type="email" class="form-control" id="editEmail"></div></form></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-primary" id="saveUserChanges">Save Changes</button></div></div></div></div>
+    <div class="modal fade" id="editBookModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">Edit Book</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><form><input type="hidden" id="editBookId"><div class="mb-3"><label for="editBookTitle" class="form-label">Title</label><input type="text" class="form-control" id="editBookTitle"></div><div class="mb-3"><label for="editBookAuthor" class="form-label">Author</label><input type="text" class="form-control" id="editBookAuthor"></div><div class="mb-3"><label for="editBookIsbn" class="form-label">ISBN</label><input type="text" class="form-control" id="editBookIsbn"></div><div class="mb-3"><label for="editBookPrice" class="form-label">Price</label><input type="number" class="form-control" id="editBookPrice"></div><div class="mb-3"><label for="editBookDescription" class="form-label">Description</label><textarea class="form-control" id="editBookDescription" rows="3"></textarea></div><div class="mb-3"><label for="editBookCondition" class="form-label">Condition</label><select class="form-select" id="editBookCondition"><option>EXCELLENT</option><option>GOOD</option><option>FAIR</option></select></div></form></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button type="button" class="btn btn-primary" id="saveBookChanges">Save changes</button></div></div></div></div>
 
     <!-- Group Copies Modal -->
     <div class="modal fade" id="groupCopiesModal" tabindex="-1" aria-labelledby="groupCopiesModalLabel" aria-hidden="true">

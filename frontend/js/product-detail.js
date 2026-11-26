@@ -884,7 +884,7 @@ class ProductDetailController {
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="reviewModalTitle">Write a Review</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <form id="reviewForm">
@@ -1058,7 +1058,7 @@ class ProductDetailController {
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">All Reviews</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
                         <!-- Reviews will be populated here -->
