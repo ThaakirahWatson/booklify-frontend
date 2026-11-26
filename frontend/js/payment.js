@@ -103,7 +103,6 @@ export async function handlePaymentSubmission(userId, paymentMethod, orderAddres
         try {
             if (cart && cart.cartId) {
                 await CartService.clearCart(cart.cartId);
-                console.log('Cleared cart after payment:', cart.cartId);
             }
         } catch (clearErr) {
             console.warn('Failed to clear cart after payment:', clearErr);
@@ -116,15 +115,11 @@ export async function handlePaymentSubmission(userId, paymentMethod, orderAddres
             timestamp: new Date().toISOString()
         };
         
-        console.log('💾 About to store address data:', orderAddressData);
         
         // Store in both sessionStorage and localStorage for persistence
         sessionStorage.setItem('currentOrderAddress', JSON.stringify(orderAddressData));
         localStorage.setItem(`orderAddress_${savedOrder.orderId}`, JSON.stringify(orderAddressData));
         
-        console.log('✅ Successfully stored address for order', savedOrder.orderId);
-        console.log('📱 Session storage check:', sessionStorage.getItem('currentOrderAddress'));
-        console.log('💿 Local storage check:', localStorage.getItem(`orderAddress_${savedOrder.orderId}`));
 
         // Auto-send invoice email removed per configuration - invoices are available in orders page.
         // Notify user of success
@@ -151,7 +146,6 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Display checkout info if available
     if (checkoutData.name) {
-        console.log('Loaded checkout data:', checkoutData);
     }
     
     // Handle form submission
@@ -180,10 +174,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             
             try {
-                console.log('🚀 Starting payment submission process...');
-                console.log('👤 User ID:', userId);
-                console.log('💳 Payment method:', paymentMethod);
-                console.log('📍 Order address:', orderAddress);
                 
                 const processBtn = document.querySelector('#dummyPaymentForm button[type="submit"]');
                 if (processBtn) {
@@ -191,13 +181,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     processBtn.textContent = 'Processing...';
                 }
                 
-                console.log('📞 Calling handlePaymentSubmission...');
                 await handlePaymentSubmission(userId, paymentMethod, orderAddress);
-                console.log('✅ Payment submission completed successfully');
                 
                 // Clear checkout data after successful payment
                 sessionStorage.removeItem('checkoutData');
-                console.log('🧹 Cleared checkout data from session storage');
                 
                 // Redirect to orders page
                 setTimeout(() => {

@@ -14,14 +14,12 @@ let pollingInterval = null;
 // Check for order status changes and auto-send invoices
 function checkForInvoiceTriggers(orderId, oldStatus, newStatus) {
     if (oldStatus !== newStatus && window.EmailService && window.EmailService.shouldSendInvoice(newStatus)) {
-        console.log(`Order ${orderId} status changed from ${oldStatus} to ${newStatus}, checking for auto-invoice`);
         
         const userData = JSON.parse(localStorage.getItem('booklifyUserData') || '{}');
         if (userData.email) {
             window.EmailService.sendInvoiceOnStatusChange(orderId, newStatus, userData)
                 .then(sent => {
                     if (sent) {
-                        console.log(`Auto-invoice sent for order ${orderId}`);
                         showToast(`Invoice sent to ${userData.email} for order #${orderId}`, 'success');
                     }
                 })
@@ -204,7 +202,6 @@ function startOrderStatusPolling() {
         await checkForOrderUpdates();
     }, 30000);
     
-    console.log('Started order status polling on orders page (30-second intervals)');
 }
 
 // Function to get status badge class (similar to profile page)
@@ -230,7 +227,6 @@ function updateStatusElements(statusUpdates) {
     statusUpdates.forEach(update => {
         const statusElement = document.querySelector(`.order-status[data-order-id="${update.orderId}"]`);
         if (statusElement) {
-            console.log(`Updating status for order ${update.orderId}: ${update.oldStatus} → ${update.newStatus}`);
             
             // Update the text
             statusElement.textContent = update.newStatus;
@@ -242,9 +238,7 @@ function updateStatusElements(statusUpdates) {
             // Add new status class
             statusElement.classList.add(getStatusBadgeClass(update.newStatus));
             
-            console.log(`Status updated with class: ${getStatusBadgeClass(update.newStatus)}`);
         } else {
-            console.log(`No status element found for order ${update.orderId}, will do full refresh`);
         }
     });
 }
@@ -256,7 +250,6 @@ async function checkForOrderUpdates() {
         const statusUpdates = checkForStatusUpdates(orders);
         
         if (statusUpdates.length > 0) {
-            console.log('Order status updates detected:', statusUpdates);
             
             // Show notification to user about status changes
             showStatusChangeNotification(statusUpdates);
@@ -517,7 +510,6 @@ async function generateInvoice(orderId) {
             console.warn('User data not found in localStorage, using fallback data');
         }
         
-        console.log('Using user data for invoice:', userData);
         
         // Generate and display invoice
         await InvoiceService.generateAndDisplayInvoice(orderId, userData);
@@ -540,7 +532,6 @@ async function updateOrderAddress(orderId, newAddress) {
     };
     
     localStorage.setItem(`orderAddress_${orderId}`, JSON.stringify(addressData));
-    console.log('✅ Manually updated address for order', orderId, ':', newAddress);
     if (window.showToast) window.showToast(`Address updated for order ${orderId}. Regenerate the invoice to see the change.`, 'info'); else alert(`Address updated for order ${orderId}. Regenerate the invoice to see the change.`);
 }
 

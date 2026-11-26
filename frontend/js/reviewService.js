@@ -70,8 +70,6 @@ class ReviewService {
     static async getAllReviews() {
         try {
             const token = localStorage.getItem('booklifyToken');
-            console.log('Fetching all reviews with token:', token ? 'Token present' : 'No token');
-            console.log('API URL:', `${REVIEW_API_BASE_URL}/getAll`);
 
             const response = await fetch(`${REVIEW_API_BASE_URL}/getAll`, {
                 method: 'GET',
@@ -81,9 +79,6 @@ class ReviewService {
                 }
             });
 
-            console.log('Response status:', response.status);
-            console.log('Response ok:', response.ok);
-            console.log('Response headers:', response.headers);
 
             if (!response.ok) {
                 const errorText = await response.text();
@@ -93,12 +88,10 @@ class ReviewService {
 
             // Handle 204 No Content (no reviews found)
             if (response.status === 204) {
-                console.log('No reviews found (204 No Content)');
                 return [];
             }
 
             const reviews = await response.json();
-            console.log('Reviews from API:', reviews);
             return reviews;
         } catch (error) {
             console.error('Get all reviews error:', error);
@@ -109,11 +102,9 @@ class ReviewService {
     static async updateReview(reviewId, reviewData) {
         try {
             const token = localStorage.getItem('booklifyToken');
-            console.log('Updating review with data:', reviewData);
 
             // First get the existing review to preserve other fields
             const existingReview = await this.getReviewById(reviewId);
-            console.log('Existing review:', existingReview);
 
             // Create updated review object
             const updatedReview = {
@@ -125,7 +116,6 @@ class ReviewService {
                 book: existingReview.book
             };
 
-            console.log('Sending updated review:', updatedReview);
 
             const response = await fetch(`${REVIEW_API_BASE_URL}/update/${reviewId}`, {
                 method: 'PUT',
@@ -136,7 +126,6 @@ class ReviewService {
                 body: JSON.stringify(updatedReview)
             });
 
-            console.log('Update response status:', response.status);
 
             if (!response.ok) {
                 const errorText = await response.text();

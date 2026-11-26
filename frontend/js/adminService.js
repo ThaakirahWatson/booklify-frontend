@@ -326,12 +326,6 @@ class AdminService {
             const isLoggedIn = localStorage.getItem('booklifyLoggedIn');
             const userRole = localStorage.getItem('booklifyUserRole');
             
-            console.log('Debug - Admin authentication status:', {
-                hasToken: !!token,
-                isLoggedIn: isLoggedIn,
-                userRole: userRole,
-                tokenStart: token ? token.substring(0, 10) + '...' : 'null'
-            });
 
             if (!token) {
                 throw new Error('No authentication token found. Please login as admin.');
@@ -474,14 +468,11 @@ class AdminService {
     // Method to get recent activities by aggregating data from multiple sources
     static async getRecentActivities(limit = 10) {
         try {
-            console.log('Starting to fetch recent activities...');
             const activities = [];
             
             // Get recent users with better error handling
             try {
-                console.log('Fetching recent users...');
                 const users = await this.getAllUsers();
-                console.log('Users fetched:', users?.length || 0);
                 
                 if (users && users.length > 0) {
                     // Sort users by date and take most recent
@@ -500,7 +491,6 @@ class AdminService {
                         icon: 'bi-person-plus'
                     }));
                     activities.push(...recentUsers);
-                    console.log('Added user activities:', recentUsers.length);
                 }
             } catch (error) {
                 console.warn('Failed to fetch users for activities:', error.message);
@@ -508,9 +498,7 @@ class AdminService {
 
             // Get recent books with better error handling
             try {
-                console.log('Fetching recent books...');
                 const books = await this.getAllBooks();
-                console.log('Books fetched:', books?.length || 0);
                 
                 if (books && books.length > 0) {
                     // Sort books by date and take most recent
@@ -529,7 +517,6 @@ class AdminService {
                         icon: 'bi-book-fill'
                     }));
                     activities.push(...recentBooks);
-                    console.log('Added book activities:', recentBooks.length);
                 }
             } catch (error) {
                 console.warn('Failed to fetch books for activities:', error.message);
@@ -537,9 +524,7 @@ class AdminService {
 
             // Get recent orders with better error handling
             try {
-                console.log('Fetching recent orders...');
                 const orders = await this.viewAllOrders();
-                console.log('Orders fetched:', orders?.length || 0);
                 
                 if (orders && orders.length > 0) {
                     // Sort orders by date and take most recent
@@ -558,7 +543,6 @@ class AdminService {
                         icon: 'bi-cart-plus'
                     }));
                     activities.push(...recentOrders);
-                    console.log('Added order activities:', recentOrders.length);
                 }
             } catch (error) {
                 console.warn('Failed to fetch orders for activities:', error.message);
@@ -566,9 +550,7 @@ class AdminService {
 
             // Get recent order status updates
             try {
-                console.log('Fetching recent order items...');
                 const orderItems = await this.viewAllOrderItems();
-                console.log('Order items fetched:', orderItems?.length || 0);
                 
                 if (orderItems && orderItems.length > 0) {
                     const statusUpdates = orderItems
@@ -588,7 +570,6 @@ class AdminService {
                             icon: 'bi-arrow-repeat'
                         }));
                     activities.push(...statusUpdates);
-                    console.log('Added status update activities:', statusUpdates.length);
                 }
             } catch (error) {
                 console.warn('Failed to fetch order items for activities:', error.message);
@@ -597,7 +578,6 @@ class AdminService {
             // If no real activities found, return an empty list so the UI can show the empty state
             // (Avoid adding hard-coded or sample activities here.)
             if (activities.length === 0) {
-                console.log('No real activities found for recent activities; returning empty list');
             }
             
             // Sort all activities by date (newest first) and limit results
@@ -608,7 +588,6 @@ class AdminService {
             });
 
             const result = activities.slice(0, limit);
-            console.log('Final activities to display:', result.length);
             return result;
             
         } catch (error) {
@@ -669,12 +648,6 @@ class AdminService {
             // Save back to localStorage
             localStorage.setItem('recentActivities', JSON.stringify(activities));
             
-            console.log('✅ Activity logged with timestamp:', {
-                action: activity.action,
-                user: activity.user,
-                timestamp: activity.timestamp,
-                date: activity.date
-            });
             
             // Trigger activity refresh if dashboard is open
             setTimeout(() => {
@@ -692,7 +665,6 @@ class AdminService {
 
     // Test function to create sample activities with precise timing
     static createTestActivities() {
-        console.log('🧪 Creating test activities with 2-second intervals...');
         
         const testActivities = [
             { action: 'User Login', user: 'john.doe@email.com', details: 'User logged into the system', type: 'user_action' },
@@ -705,12 +677,10 @@ class AdminService {
         // Create activities with precise 2-second intervals
         testActivities.forEach((activity, index) => {
             setTimeout(() => {
-                console.log(`🕒 Creating activity ${index + 1}: ${activity.action}`);
                 this.logActivity(activity.action, activity.user, activity.details, activity.type);
             }, index * 2000); // 2 seconds apart for clear separation
         });
         
-        console.log('🚀 Test sequence started - 5 activities will be created over 10 seconds');
     }
 
     // Get stored activities from localStorage
@@ -749,7 +719,6 @@ class AdminService {
                 .slice(0, 15); // Keep only top 15
                 
             localStorage.setItem('recentActivities', JSON.stringify(cleanedActivities));
-            console.log(`Cleaned activities: kept ${cleanedActivities.length} out of ${activities.length}`);
         } catch (error) {
             console.error('Failed to clean old activities:', error);
         }
@@ -776,17 +745,14 @@ class AdminService {
     // Enhanced getRecentActivities that combines API data with stored activities
     static async getRecentActivitiesEnhanced(limit = 8) {
         try {
-            console.log('🔄 Starting getRecentActivitiesEnhanced with limit:', limit);
             
             // Step 1: Get all stored activities from localStorage
             const storedActivities = this.getStoredActivities();
-            console.log('📦 Stored activities retrieved:', storedActivities.length);
             
             // Step 2: Get API activities but don't mix them immediately
             let apiActivities = [];
             try {
                 apiActivities = await this.getRecentActivities(limit);
-                console.log('🌐 API activities retrieved:', apiActivities.length);
             } catch (error) {
                 console.warn('⚠️ API activities failed:', error.message);
                 apiActivities = [];
@@ -820,12 +786,6 @@ class AdminService {
                 .sort((a, b) => b.sortKey - a.sortKey) // Descending order (newest first)
                 .slice(0, limit); // Take only the requested number
                 
-            console.log('✅ Final activities sorted:', sortedActivities.length);
-            console.log('📋 Activities preview:', sortedActivities.map(a => ({
-                action: a.action,
-                date: a.date,
-                source: a.source
-            })));
 
             // Step 5: Clean up the response (remove our helper properties)
             const cleanActivities = sortedActivities.map(activity => {
@@ -835,11 +795,9 @@ class AdminService {
 
             // Step 6: Return results or fallback
             if (cleanActivities.length === 0) {
-                console.log('📝 No activities found in enhanced fetch; returning empty list');
                 return [];
             }
 
-            console.log('🎯 Returning', cleanActivities.length, 'activities');
             return cleanActivities;
             
         } catch (error) {

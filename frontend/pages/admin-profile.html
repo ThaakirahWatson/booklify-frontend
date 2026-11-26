@@ -139,17 +139,13 @@
             const adminId = localStorage.getItem('booklifyAdminId');
             const userEmail = localStorage.getItem('booklifyUserEmail');
 
-            console.log('Admin ID:', adminId);
-            console.log('User Email:', userEmail);
 
             if (!adminId) {
                 // If no admin ID, try to get it using the email
                 if (userEmail) {
-                    console.log('No admin ID found, fetching by email...');
                     const adminProfile = await AdminService.getAdminProfileByEmail(userEmail);
                     if (adminProfile && adminProfile.id) {
                         localStorage.setItem('booklifyAdminId', adminProfile.id);
-                        console.log('Admin ID set:', adminProfile.id);
                         // Retry with the new admin ID
                         const profile = await AdminService.getAdminProfile(adminProfile.id);
                         await updateProfileDisplay(profile);

@@ -12,8 +12,6 @@ class EmailService {
      * @returns {Promise<Object>} Invoice delivery result
      */
     static async sendInvoiceByEmail(customerEmail, customerName, invoiceData, invoiceHTML) {
-        console.log('Processing invoice delivery for:', customerEmail);
-        console.log('Invoice data:', invoiceData);
         
         try {
             // Try backend email service first
@@ -23,7 +21,6 @@ class EmailService {
             }
             
             // Fallback to client-side delivery if backend fails
-            console.log('📧 Backend email failed - using client-side delivery');
             
             // Save invoice for future access
             await this.saveInvoiceLocally(customerEmail, customerName, invoiceData, invoiceHTML);
@@ -58,7 +55,6 @@ class EmailService {
      */
     static async sendViaBackendEmail(customerEmail, customerName, invoiceData, invoiceHTML) {
         try {
-            console.log('🔄 Attempting Spring Boot email service...');
             
             // Generate PDF for attachment
             const pdfBase64 = await this.generateInvoicePDFBase64(invoiceHTML);
@@ -77,12 +73,6 @@ class EmailService {
                 }] : []
             };
             
-            console.log('📤 Sending email request to Spring Boot backend...');
-            console.log('Email request:', {
-                to: emailRequest.to,
-                subject: emailRequest.subject,
-                attachments: emailRequest.attachments ? emailRequest.attachments.length : 0
-            });
             
             // Send to Spring Boot API endpoint
             const response = await fetch(`${API_BASE}/api/emails/send-invoice`, {
@@ -95,7 +85,6 @@ class EmailService {
                 body: JSON.stringify(emailRequest)
             });
             
-            console.log('Response status:', response.status);
             
             if (!response.ok) {
                 let errorMessage = `HTTP ${response.status}`;
@@ -112,7 +101,6 @@ class EmailService {
             }
             
             const result = await response.json();
-            console.log('✅ Spring Boot email sent successfully:', result);
             
             // Validate Spring Boot response format
             if (result.success) {
@@ -226,7 +214,6 @@ class EmailService {
      */
     static async generateInvoicePDFBase64(invoiceHTML) {
         try {
-            console.log('📄 Generating PDF for email attachment...');
             
             // Load jsPDF if not already loaded
             if (!window.jsPDF) {
@@ -285,7 +272,6 @@ class EmailService {
             const script = document.createElement('script');
             script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
             script.onload = () => {
-                console.log('✅ jsPDF loaded');
                 resolve();
             };
             script.onerror = reject;
@@ -311,7 +297,6 @@ class EmailService {
             filtered.push(sentRecord);
             
             localStorage.setItem('booklify_sent_invoices', JSON.stringify(filtered));
-            console.log('📝 Marked invoice as sent:', orderId);
             
         } catch (error) {
             console.error('Error marking invoice as sent:', error);
@@ -328,7 +313,6 @@ class EmailService {
      */
     static async saveInvoiceLocally(customerEmail, customerName, invoiceData, invoiceHTML) {
         try {
-            console.log('💾 Saving invoice locally for:', customerEmail);
             
             // Get existing invoices
             const savedInvoices = JSON.parse(localStorage.getItem('booklify_saved_invoices') || '[]');
@@ -350,11 +334,9 @@ class EmailService {
             if (existingIndex >= 0) {
                 // Update existing record
                 savedInvoices[existingIndex] = invoiceRecord;
-                console.log('📝 Updated existing invoice record');
             } else {
                 // Add new record
                 savedInvoices.push(invoiceRecord);
-                console.log('➕ Added new invoice record');
             }
             
             localStorage.setItem('booklify_saved_invoices', JSON.stringify(savedInvoices));
@@ -489,9 +471,8 @@ class EmailService {
         if (navigator.share) {
             try {
                 await navigator.share(shareData);
-                console.log('Invoice shared successfully');
             } catch (error) {
-                console.log('Share cancelled or failed:', error);
+                console.error('Share cancelled or failed:', error);
                 this.copyInvoiceLink(invoiceData.order.id);
             }
         } else {
@@ -576,7 +557,6 @@ class EmailService {
                 }
             }, 1000);
             
-            console.log('Invoice opened in new window as fallback');
         } catch (error) {
             console.error('Could not open invoice window:', error);
         }
@@ -724,8 +704,6 @@ class EmailService {
      */
     static async sendInvoiceAfterPayment(orderId, userData) {
         try {
-            console.log('Auto-sending invoice for order:', orderId);
-            console.log('User data:', userData);
             
             // Check if we have necessary data
             if (!userData || !userData.email) {
@@ -743,21 +721,17 @@ class EmailService {
             // Quick backend availability check
             const backendAvailable = await this.checkBackendEmailService();
             if (backendAvailable) {
-                console.log('✅ Email backend detected - will attempt real email sending');
             } else {
-                console.log('⚠️ Email backend not available - will use fallback delivery');
             }
             
             // Generate invoice data using InvoiceService
             const invoiceData = await window.InvoiceService.generateInvoiceDataOnly(orderId, userData);
             const invoiceHTML = window.InvoiceService.generateInvoiceHTML(invoiceData);
             
-            console.log('Generated invoice data:', invoiceData);
             
             // Send email (will try backend first, fallback to client-side)
             const result = await this.sendInvoiceByEmail(userData.email, userData.fullName || userData.name, invoiceData, invoiceHTML);
             
-            console.log('Email sending result:', result);
             
             return result && result.success;
             
@@ -816,16 +790,13 @@ class EmailService {
     static async sendInvoiceOnStatusChange(orderId, newStatus, userData) {
         try {
             if (!this.shouldSendInvoice(newStatus)) {
-                console.log('Order status does not require invoice:', newStatus);
                 return false;
             }
 
-            console.log('Order status changed to:', newStatus, 'sending invoice for order:', orderId);
             
             // Check if invoice was already sent for this order
             const sentInvoices = JSON.parse(localStorage.getItem('booklify_sent_invoices') || '[]');
             if (sentInvoices.includes(orderId.toString())) {
-                console.log('Invoice already sent for order:', orderId);
                 return false;
             }
 

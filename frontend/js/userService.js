@@ -21,7 +21,6 @@ class UserService {
             });
 
             const responseData = await response.text();
-            console.log('Registration response:', response.status, responseData);
 
             if (!response.ok) {
                 try {

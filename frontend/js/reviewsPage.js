@@ -54,10 +54,8 @@ class ReviewsPage {
     async loadUserReviews() {
         try {
             this.showLoading(true);
-            console.log('Loading all reviews for admin...');
             // For admin, load all reviews instead of just user's reviews
             this.userReviews = await ReviewService.getAllReviews();
-            console.log('Reviews loaded:', this.userReviews);
             this.filteredReviews = [...this.userReviews];
         } catch (error) {
             console.error('Failed to load reviews:', error);
@@ -275,9 +273,7 @@ class ReviewsPage {
 
     async editReview(reviewId) {
         try {
-            console.log('Editing review with ID:', reviewId);
             const review = await ReviewService.getReviewById(reviewId);
-            console.log('Review loaded for editing:', review);
             if (review) {
                 this.showEditModal(review);
             }
@@ -358,11 +354,9 @@ class ReviewsPage {
 
     async updateReview(reviewId) {
         try {
-            console.log('Updating review with ID:', reviewId);
             const rating = parseInt(document.getElementById('editRatingInput').value);
             const comment = document.getElementById('editReviewComment').value.trim();
 
-            console.log('Update data:', { rating, comment });
 
             if (!rating || rating < 1 || rating > 5) {
                 alert('Please select a valid rating (1-5 stars)');

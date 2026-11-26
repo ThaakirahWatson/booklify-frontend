@@ -20,8 +20,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const userId = localStorage.getItem('booklifyUserId');
     const token = localStorage.getItem('booklifyToken');
     
-    console.log('Retrieved userId from localStorage:', userId);
-    console.log('Auth token available:', !!token);
     
     if (!userId) {
         console.error('No user ID found in localStorage');
@@ -37,7 +35,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Clean the userId (remove any extra characters)
     const cleanUserId = userId.toString().trim();
-    console.log('Clean userId:', cleanUserId);
     userIdGlobal = cleanUserId;
 
     // Load recent orders initially
@@ -58,9 +55,7 @@ async function loadOrders(userId) {
     ordersList.innerHTML = '<div class="list-group-item text-center text-muted">Loading orders...</div>';
 
     try {
-        console.log('Loading orders for user:', userId);
         const orders = await getOrdersByUserId(userId);
-        console.log('Received orders:', orders);
         
         if (!orders || orders.length === 0) {
             ordersList.innerHTML = '<div class="list-group-item text-center text-muted">No orders yet.</div>';
@@ -78,12 +73,8 @@ async function loadOrders(userId) {
                 return dateB - dateA; // Descending order (newest first)
             });
             const recentOrders = sortedOrders.slice(0, 2);
-            console.log('Showing latest 2 orders:', recentOrders);
             // Process each order and fetch its items to get the actual status
             for (const order of recentOrders) {
-                console.log('Full order object:', order);
-                console.log('Processing order:', order.orderId);
-                console.log('Available order fields:', Object.keys(order));
                 
                 const orderDiv = document.createElement('div');
                 orderDiv.className = 'list-group-item';
@@ -112,14 +103,12 @@ async function loadOrders(userId) {
                 
                 // Fetch order items to get the actual status
                 const orderItems = await fetchOrderItemsByOrder(order.orderId);
-                console.log('Order items for order', order.orderId, ':', orderItems);
                 
                 const statusBadge = orderDiv.querySelector(`[data-order-id="${order.orderId}"][data-status-badge="true"]`);
                 const reviewBtn = orderDiv.querySelector(`#reviewBtn-${order.orderId}`);
                 
                 if (orderItems && orderItems.length > 0 && statusBadge) {
                     const actualStatus = orderItems[0].orderStatus || 'Pending';
-                    console.log('Actual status for order', order.orderId, ':', actualStatus);
                     
                     // Update the badge with actual status
                     statusBadge.textContent = actualStatus;
@@ -138,7 +127,6 @@ async function loadOrders(userId) {
                         reviewBtn.style.display = 'inline-block';
                     }
                     
-                    console.log('Updated badge for order', order.orderId, 'with classes:', statusBadge.className);
                 } else if (statusBadge) {
                     statusBadge.textContent = 'Pending';
                     statusBadge.className = 'badge bg-warning text-dark ms-2';
@@ -170,9 +158,7 @@ async function loadOrders(userId) {
 }
 
 function getStatusBadgeClass(status) {
-    console.log('Getting badge class for status:', status);
     const lowerStatus = status?.toLowerCase();
-    console.log('Lowercase status:', lowerStatus);
     
     let badgeClass;
     switch (lowerStatus) {
@@ -194,7 +180,6 @@ function getStatusBadgeClass(status) {
             badgeClass = 'bg-secondary text-white';
     }
     
-    console.log('Returning badge class:', badgeClass);
     return badgeClass;
 }
 
@@ -210,7 +195,6 @@ function startOrderStatusPolling(userId) {
         await checkForOrderUpdates(userId);
     }, 30000);
     
-    console.log('Started order status polling (30-second intervals)');
 }
 
 // Function to update individual status badges without full reload
@@ -218,7 +202,6 @@ function updateStatusBadges(statusUpdates) {
     statusUpdates.forEach(update => {
         const badge = document.querySelector(`[data-order-id="${update.orderId}"][data-status-badge="true"]`);
         if (badge) {
-            console.log(`Updating badge for order ${update.orderId}: ${update.oldStatus} → ${update.newStatus}`);
             
             // Update the text
             badge.textContent = update.newStatus;
@@ -233,9 +216,7 @@ function updateStatusBadges(statusUpdates) {
             const newClasses = getStatusBadgeClass(update.newStatus).split(' ');
             newClasses.forEach(cls => badge.classList.add(cls));
             
-            console.log(`Badge updated with classes: ${badge.className}`);
         } else {
-            console.log(`No badge found for order ${update.orderId}, will do full refresh`);
         }
     });
 }
@@ -247,7 +228,6 @@ async function checkForOrderUpdates(userId) {
         const statusUpdates = await checkForStatusUpdates(orders);
         
         if (statusUpdates.length > 0) {
-            console.log('Order status updates detected:', statusUpdates);
             
             // Show notification to user about status changes
             showStatusChangeNotification(statusUpdates);
@@ -304,14 +284,11 @@ window.addEventListener('beforeunload', () => {
 window.testBadgeColors = function() {
     const testStatuses = ['PENDING', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
     testStatuses.forEach(status => {
-        console.log(`Status: ${status} -> Class: ${getStatusBadgeClass(status)}`);
     });
     
     // Also check current badges on the page
     const badges = document.querySelectorAll('[data-status-badge="true"]');
-    console.log('Current badges on page:', badges.length);
     badges.forEach((badge, index) => {
-        console.log(`Badge ${index}: Text="${badge.textContent}", Classes="${badge.className}"`);
     });
 };
 

@@ -150,7 +150,6 @@ function clearAddressForm() {
         'checkoutEmail'
     ];
     
-    console.log('Clearing address form fields...');
     
     formFields.forEach(fieldId => {
         const field = document.getElementById(fieldId);
@@ -175,7 +174,6 @@ function clearAddressForm() {
             }
             
             if (oldValue) {
-                console.log(`Cleared field ${fieldId}: "${oldValue}" -> ""`);
             }
         } else {
             console.warn(`Field ${fieldId} not found`);
@@ -188,5 +186,4 @@ function clearAddressForm() {
         form.reset();
     }
     
-    console.log('Address form fully cleared for fresh entry');
 }

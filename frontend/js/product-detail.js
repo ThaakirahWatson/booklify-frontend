@@ -403,13 +403,6 @@ class ProductDetailController {
 
         // Debug logging to help trace availability decisions
         try {
-            console.debug('product-detail availability debug', {
-                bookId: this.currentBook && this.currentBook.bookID,
-                mainAvailable: this.currentBook && this.currentBook.available,
-                mainIsAvailable: this.currentBook && this.currentBook.isAvailable,
-                groupedSum: totalAvailable,
-                booksByCondition: this.booksByCondition
-            });
         } catch (e) { /* ignore */ }
 
         // If the main book provides an explicit availability or isAvailable flag, treat it as authoritative.
@@ -550,7 +543,6 @@ class ProductDetailController {
 
         // Debug: log resolved book and user context
         try {
-            console.debug('handleAddToCart - resolved', { bookToAdd, bookId, condition, currentUserId: userId });
         } catch (e) { /* ignore */ }
 
         // Prevent the owner/seller from purchasing their own listing
@@ -564,7 +556,7 @@ class ProductDetailController {
             }
         } catch (e) {
             // If something goes wrong reading owner, log for diagnostics and continue
-            console.debug('owner check failed', e);
+            console.warn('owner check failed', e);
         }
 
         // Verify availability using the authoritative `available` field and normalize non-numeric values
@@ -574,7 +566,6 @@ class ProductDetailController {
             return;
         }
 
-        console.log('Adding book to cart:', bookToAdd);
 
         try {
             let cart = await CartService.getCartByUserId(userId);
@@ -691,7 +682,6 @@ class ProductDetailController {
         modalContent.querySelectorAll('.select-seller-btn').forEach(button => {
             button.addEventListener('click', async (e) => {
                 try {
-                    console.debug('select-seller-btn click', { dataset: e.target.dataset });
                 } catch (err) { /* ignore */ }
                 const bookId = e.target.dataset.bookId;
                 const condition = e.target.dataset.condition;

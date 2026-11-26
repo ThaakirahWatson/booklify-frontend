@@ -338,9 +338,6 @@
         const token = localStorage.getItem('booklifyToken');
         const userRole = localStorage.getItem('booklifyUserRole');
         
-        console.log('Admin Dashboard - Auth check:');
-        console.log('Token available:', !!token);
-        console.log('User role:', userRole);
         
         if (userRole !== 'admin') {
             console.error('User is not an admin. Redirecting to login...');
@@ -354,7 +351,6 @@
             return;
         }
         
-        console.log('Authentication successful. Loading admin dashboard...');
         
         // Check if AdminService is available
         if (typeof AdminService === 'undefined') {
@@ -362,7 +358,6 @@
             return;
         }
         
-        console.log('AdminService loaded successfully');
         
         // Clean old activities to ensure we only show recent ones
         if (typeof AdminService.cleanOldActivities === 'function') {
@@ -602,7 +597,6 @@
 
         const loadUnifiedOrders = async () => {
             try {
-                console.log('Loading unified orders...');
                 
                 // Get both orders and order items
                 const [orders, orderItems] = await Promise.all([
@@ -610,16 +604,6 @@
                     AdminService.viewAllOrderItems()
                 ]);
                 
-                console.log('Orders loaded:', orders.length);
-                console.log('Order items loaded:', orderItems.length);
-                
-                // Debug: Log first order to see address structure
-                if (orders.length > 0) {
-                    console.log('Sample order data:', orders[0]);
-                    if (orders[0].regularUser) {
-                        console.log('Sample user data:', orders[0].regularUser);
-                    }
-                }
                 
                 // Create a unified structure by combining orders with their items
                 const unifiedData = [];
@@ -935,16 +919,13 @@
 
         const loadActivities = async () => {
             try {
-                console.log('Loading recent activities...');
                 
                 // Show loading state
                 const activitiesTableBody = document.getElementById('activitiesTableBody');
                 activitiesTableBody.innerHTML = '<tr><td colspan="4" class="text-center"><i class="bi bi-arrow-clockwise fa-spin me-2"></i>Loading activities...</td></tr>';
                 
                 // Use enhanced method that combines API and stored activities
-                console.log('Calling AdminService.getRecentActivitiesEnhanced...');
                 const activities = await AdminService.getRecentActivitiesEnhanced(8);
-                console.log('Activities loaded:', activities?.length || 0, activities);
                 
                 if (!activities || activities.length === 0) {
                     activitiesTableBody.innerHTML = `
@@ -972,7 +953,6 @@
                     `).join('');
                 }
                 
-                console.log('Activities table updated successfully');
             } catch (e) { 
                 console.error("Failed to load activities:", e); 
                 console.error("Error details:", e.message);
@@ -1220,7 +1200,6 @@
                     'Admin dashboard accessed and loaded successfully', 
                     'system'
                 );
-                console.log('Initial dashboard activity logged');
             } else {
                 console.warn('AdminService.logActivity not available');
             }
@@ -1233,29 +1212,18 @@
 
     // --- DEBUG FUNCTIONS ---
     function debugAnalytics() {
-        console.log('=== ANALYTICS DEBUG INFO ===');
-        console.log('Chart.js loaded:', typeof Chart !== 'undefined');
-        console.log('AdminAnalytics loaded:', typeof AdminAnalytics !== 'undefined');
-        console.log('ChartService loaded:', typeof ChartService !== 'undefined');
-        console.log('AdminService loaded:', typeof AdminService !== 'undefined');
-        console.log('Toggle button exists:', !!document.getElementById('analyticsToggle'));
-        console.log('Analytics section exists:', !!document.getElementById('analyticsSection'));
-        console.log('========================');
     }
 
     // --- ANALYTICS INITIALIZATION FUNCTION ---
     function initializeAnalytics() {
-        console.log('Initializing analytics dashboard...');
         
         const analyticsSection = document.getElementById('analyticsSection');
         
         // Only initialize if not already done
         if (!window.adminAnalytics) {
             if (typeof AdminAnalytics !== 'undefined') {
-                console.log('Creating AdminAnalytics instance...');
                 try {
                     window.adminAnalytics = new AdminAnalytics();
-                    console.log('Analytics dashboard initialized successfully');
                 } catch (error) {
                     console.error('Error initializing analytics:', error);
                     analyticsSection.innerHTML = `
@@ -1277,7 +1245,6 @@
                 `;
             }
         } else {
-            console.log('Analytics already initialized, refreshing data...');
             if (typeof window.adminAnalytics.refreshAnalytics === 'function') {
                 window.adminAnalytics.refreshAnalytics();
             }
@@ -1293,7 +1260,6 @@
 
     // Function to refresh analytics (called by refresh button)
     window.refreshAnalytics = function() {
-        console.log('Refreshing analytics data...');
         if (window.adminAnalytics && typeof window.adminAnalytics.refreshAnalytics === 'function') {
             window.adminAnalytics.refreshAnalytics();
         } else if (typeof refreshAdminAnalytics === 'function') {
