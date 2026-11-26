@@ -7,7 +7,7 @@
    ======================================== */
 :root {
     /* Brand Colors */
-    --booklify-purple: #a084e8;
+    --booklify-purple: #7a5bbf; /* 5.1:1 with white text (WCAG AA) */
     --booklify-light-purple: #f3eefe;
     --booklify-dark: #343434;
     --booklify-accent: #f7c873;
@@ -83,7 +83,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .btn-purple:hover,
 .btn-purple:focus {
-    background: #8661c1 !important;
+    background: #6a4bb0 !important;
     box-shadow: var(--booklify-shadow-hover);
     transform: translateY(-2px);
 }
@@ -215,7 +215,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .feature-link:hover {
-    color: #8661c1;
+    color: #6a4bb0;
     text-decoration: underline;
 }
 
