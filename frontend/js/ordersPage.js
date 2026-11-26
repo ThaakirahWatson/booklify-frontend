@@ -1,6 +1,5 @@
 // ordersPage.js - Fetch and display orders and order items for the logged-in user
 
-const ORDERS_API_BASE_URL = `${API_BASE}/api/orders`;
 const ORDER_ITEMS_API_BASE_URL = `${API_BASE}/api/orderItems`;
 
 const userId = localStorage.getItem('booklifyUserId');
@@ -33,10 +32,14 @@ function checkForInvoiceTriggers(orderId, oldStatus, newStatus) {
     }
 }
 
+// 404/204 mean "no orders"; any other failure throws so the page can show an error instead of a false empty state
 async function fetchOrdersByUser(userId) {
-    const response = await fetch(`${ORDERS_API_BASE_URL}/getByUserId/${userId}`, { headers: getAuthHeaders(false) });
-    if (!response.ok) return [];
-    return await response.json();
+    try {
+        return (await apiFetch(`/api/orders/getByUserId/${userId}`)) || [];
+    } catch (err) {
+        if (err.status === 404) return [];
+        throw err;
+    }
 }
 
 async function fetchOrderItemsByOrder(orderId) {
@@ -165,7 +168,20 @@ async function loadOrders() {
         ordersContainer.innerHTML = '<div class="alert alert-warning">You must be logged in to view your orders.</div>';
         return;
     }
-    const orders = await fetchOrdersByUser(userId);
+    let orders;
+    try {
+        orders = await fetchOrdersByUser(userId);
+    } catch (err) {
+        console.error('Failed to load orders:', err);
+        ordersContainer.innerHTML = `<div class="alert alert-danger d-flex flex-wrap align-items-center gap-2" role="alert">
+            We couldn't load your orders. Please check your connection and try again.
+            <button type="button" class="btn btn-sm btn-outline-danger" id="retryOrdersBtn">Retry</button>
+        </div>`;
+        document.getElementById('retryOrdersBtn').addEventListener('click', loadOrders);
+        return;
+    } finally {
+        loadingSpinner.style.display = 'none';
+    }
     
     // Initialize known statuses on first load
     if (!pollingInterval && orders.length > 0) {
@@ -173,7 +189,6 @@ async function loadOrders() {
         startOrderStatusPolling();
     }
     
-    loadingSpinner.style.display = 'none';
     renderOrders(orders);
 }
 

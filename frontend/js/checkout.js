@@ -12,10 +12,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     sessionStorage.removeItem('checkoutData');
 
     // Load cart items for order summary
-    let cart = await CartService.getCartByUserId(userId);
+    let cart;
+    try {
+        cart = await CartService.getCartByUserId(userId);
+    } catch (err) {
+        console.error('Failed to load cart for checkout:', err);
+        orderSummaryList.innerHTML = '<li class="list-group-item text-danger" role="alert">We could not load your cart. Please refresh the page to try again.</li>';
+        totalElem.textContent = formatPrice(0);
+        const continueBtn = document.getElementById('continueToPaymentBtn');
+        if (continueBtn) continueBtn.disabled = true;
+        return;
+    }
     if (!cart || !cart.cartItems || cart.cartItems.length === 0) {
         orderSummaryList.innerHTML = '<li class="list-group-item text-center">Your cart is empty.</li>';
-        totalElem.textContent = 'R0.00';
+        totalElem.textContent = formatPrice(0);
         return;
     }
 
@@ -24,11 +34,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     cart.cartItems.forEach(item => {
         const li = document.createElement('li');
         li.className = 'list-group-item d-flex justify-content-between align-items-center';
-        li.innerHTML = `${escapeHtml(item.book.title)} <span>R${item.book.price}</span>`;
+        li.innerHTML = `<span>${escapeHtml(item.book.title)} &times; ${item.quantity}</span> <span>${formatPrice(item.book.price * item.quantity)}</span>`;
         orderSummaryList.appendChild(li);
         total += item.book.price * item.quantity;
     });
-    totalElem.textContent = `R${total.toFixed(2)}`;
+    totalElem.textContent = formatPrice(total);
 
     // Clear all form fields to ensure fresh address entry
     setTimeout(() => {

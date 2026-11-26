@@ -1,12 +1,13 @@
 // profileListings.js - Show user's uploaded books under My Listings
 
-const BOOK_API_BASE_URL = `${API_BASE}/api/book`;
-
+// 404/204 mean "no listings"; any other failure throws so we can show an error instead of a false empty state
 async function getUserListings(userId) {
-    // Use backend endpoint to get books by userId
-    const response = await fetch(`${BOOK_API_BASE_URL}/user/${userId}`, { headers: getAuthHeaders(false) });
-    if (!response.ok) return [];
-    return await response.json();
+    try {
+        return (await apiFetch(`/api/book/user/${userId}`)) || [];
+    } catch (err) {
+        if (err.status === 404) return [];
+        throw err;
+    }
 }
 
 function renderListings(listings) {
@@ -109,9 +110,19 @@ window.showLessListings = function() {
 
 // Get userId from localStorage (set on login)
 const userId = localStorage.getItem('booklifyUserId');
-if (userId) {
+function loadListings() {
     getUserListings(userId).then(listings => {
         allUserListings = listings; // Store all listings globally
         renderListings(listings);
+    }).catch(err => {
+        console.error('Failed to load listings:', err);
+        const listingsList = document.getElementById('listingsList');
+        if (!listingsList) return;
+        listingsList.innerHTML = `<div class="list-group-item text-danger" role="alert">
+            We couldn't load your listings.
+            <button type="button" class="btn btn-sm btn-outline-danger ms-2" id="retryListingsBtn">Retry</button>
+        </div>`;
+        document.getElementById('retryListingsBtn').addEventListener('click', loadListings);
     });
 }
+if (userId) loadListings();
