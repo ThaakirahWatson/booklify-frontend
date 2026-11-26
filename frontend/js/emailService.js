@@ -176,22 +176,22 @@ class EmailService {
         </div>
         
         <div class="content">
-            <h2>Dear ${customerName},</h2>
+            <h2>Dear ${escapeHtml(customerName)},</h2>
             
             <p>We're excited to confirm that your order has been successfully processed! 🎉</p>
             
             <div class="highlight">
                 <strong>Order Summary:</strong><br>
-                📋 Order #: ${invoiceData.order.id}<br>
-                📅 Date: ${invoiceData.invoice.date}<br>
+                📋 Order #: ${escapeHtml(invoiceData.order.id)}<br>
+                📅 Date: ${escapeHtml(invoiceData.invoice.date)}<br>
                 💰 Total: ${invoiceData.totals.currency}${invoiceData.totals.totalAmount.toFixed(2)}<br>
-                📦 Status: ${invoiceData.invoice.status}
+                📦 Status: ${escapeHtml(invoiceData.invoice.status)}
             </div>
             
             <p><strong>📚 Books Ordered:</strong></p>
             <ul>
                 ${invoiceData.items.map(item => 
-                    `<li>${item.description} by ${item.author} - ${invoiceData.totals.currency}${item.total.toFixed(2)}</li>`
+                    `<li>${escapeHtml(item.description)} by ${escapeHtml(item.author)} - ${invoiceData.totals.currency}${item.total.toFixed(2)}</li>`
                 ).join('')}
             </ul>
             

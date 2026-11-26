@@ -470,10 +470,10 @@ class InvoiceService {
                 
                 <div class="customer-details">
                     <div class="section-title">Bill To:</div>
-                    <strong>${invoiceData.customer.name}</strong><br>
-                    Customer ID: #${invoiceData.customer.customerId}<br>
-                    ${invoiceData.customer.email}<br>
-                    ${invoiceData.customer.address}
+                    <strong>${escapeHtml(invoiceData.customer.name)}</strong><br>
+                    Customer ID: #${escapeHtml(invoiceData.customer.customerId)}<br>
+                    ${escapeHtml(invoiceData.customer.email)}<br>
+                    ${escapeHtml(invoiceData.customer.address)}
                 </div>
             </div>
             
@@ -489,12 +489,12 @@ class InvoiceService {
                 </div>
                 <div class="meta-item">
                     <div class="meta-label">Order ID</div>
-                    <div class="meta-value">#${invoiceData.order.id}</div>
+                    <div class="meta-value">#${escapeHtml(invoiceData.order.id)}</div>
                 </div>
                 <div class="meta-item">
                     <div class="meta-label">Status</div>
                     <div class="meta-value">
-                        <span class="status-badge status-${invoiceData.invoice.status.toLowerCase()}">${invoiceData.invoice.status}</span>
+                        <span class="status-badge status-${escapeHtml(invoiceData.invoice.status.toLowerCase())}">${escapeHtml(invoiceData.invoice.status)}</span>
                     </div>
                 </div>
             </div>
@@ -522,12 +522,12 @@ class InvoiceService {
                         return `
                         <tr>
                             <td>
-                                <div class="book-title">${item.description}</div>
-                                <div class="book-author">by ${item.author}</div>
-                                ${item.isbn ? `<div class="book-author">ISBN: ${item.isbn}</div>` : ''}
+                                <div class="book-title">${escapeHtml(item.description)}</div>
+                                <div class="book-author">by ${escapeHtml(item.author)}</div>
+                                ${item.isbn ? `<div class="book-author">ISBN: ${escapeHtml(item.isbn)}</div>` : ''}
                             </td>
                             <td>
-                                <span class="condition-badge condition-${item.condition.toLowerCase()}">${item.condition}</span>
+                                <span class="condition-badge condition-${escapeHtml(item.condition.toLowerCase())}">${escapeHtml(item.condition)}</span>
                             </td>
                             <td>${qty}</td>
                             <td>${invoiceData.totals.currency}${netUnit.toFixed(2)}</td>
@@ -560,7 +560,7 @@ class InvoiceService {
                 <h4>📝 Notes & Terms</h4>
                 <p><strong>Notes:</strong> ${invoiceData.notes}</p>
                 <p><strong>Terms:</strong> ${invoiceData.terms}</p>
-                <p><strong>Payment Method:</strong> ${invoiceData.order.paymentMethod}</p>
+                <p><strong>Payment Method:</strong> ${escapeHtml(invoiceData.order.paymentMethod)}</p>
             </div>
         </div>
     </div>
