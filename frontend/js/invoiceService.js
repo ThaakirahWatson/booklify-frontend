@@ -34,28 +34,17 @@ class InvoiceService {
         // Format address from address object or fallback to order delivery address
         let customerAddress = 'No address provided';
         
-        console.log('Order object for address extraction:', order);
-        console.log('Order deliveryAddress field:', order.deliveryAddress);
-        console.log('UserAddress parameter:', userAddress);
         
         // Check for current order address in session storage (from recent payment)
         let sessionOrderAddress = null;
         try {
             const storedAddressData = sessionStorage.getItem('currentOrderAddress');
-            console.log('Raw session storage data:', storedAddressData);
             if (storedAddressData) {
                 const addressData = JSON.parse(storedAddressData);
-                console.log('Parsed session address data:', addressData);
-                console.log('Comparing order IDs:', addressData.orderId, 'vs', order.orderId, '(types:', typeof addressData.orderId, typeof order.orderId, ')');
                 
                 if (addressData.orderId == order.orderId) { // Use == instead of === for type-flexible comparison
                     sessionOrderAddress = addressData.deliveryAddress;
-                    console.log('✅ Found matching session address for order:', sessionOrderAddress);
-                } else {
-                    console.log('❌ Session address is for different order. Session:', addressData.orderId, 'Current:', order.orderId);
                 }
-            } else {
-                console.log('❌ No session address data found');
             }
         } catch (e) {
             console.warn('Could not parse session address data:', e);
@@ -66,12 +55,10 @@ class InvoiceService {
             try {
                 const orderAddressKey = `orderAddress_${order.orderId}`;
                 const storedOrderAddress = localStorage.getItem(orderAddressKey);
-                console.log('Checking localStorage with key:', orderAddressKey, 'Result:', storedOrderAddress);
                 
                 if (storedOrderAddress) {
                     const addressData = JSON.parse(storedOrderAddress);
                     sessionOrderAddress = addressData.deliveryAddress;
-                    console.log('✅ Found order address in localStorage:', sessionOrderAddress);
                 }
             } catch (e) {
                 console.warn('Could not parse localStorage address data:', e);
@@ -87,7 +74,6 @@ class InvoiceService {
                     if (data.address) {
                         const addr = data.address;
                         sessionOrderAddress = `${addr.street || ''}, ${addr.suburb || ''}, ${addr.city || ''}, ${addr.province || ''}, ${addr.country || ''}, ${addr.postalCode || ''}`.replace(/^,\s*|,\s*$/g, '').replace(/,\s*,/g, ',');
-                        console.log('✅ Found address in current checkout session:', sessionOrderAddress);
                     }
                 }
             } catch (e) {
@@ -96,32 +82,22 @@ class InvoiceService {
         }
         
         if (sessionOrderAddress) {
-            console.log('✅ Using fresh stored address (highest priority):', sessionOrderAddress);
             customerAddress = sessionOrderAddress;
         } else if (userAddress) {
-            console.log('Formatting address from userAddress:', userAddress);
             customerAddress = `${userAddress.streetAddress || ''}, ${userAddress.city || ''}, ${userAddress.province || ''}, ${userAddress.postalCode || ''}`.replace(/^,\s*|,\s*$/g, '').replace(/,\s*,/g, ',');
-            console.log('Formatted customer address:', customerAddress);
         } else if (order.deliveryAddress) {
-            console.log('Using order delivery address:', order.deliveryAddress);
             customerAddress = order.deliveryAddress;
         } else if (order.shippingAddress) {
-            console.log('Using order shippingAddress:', order.shippingAddress);
             const addr = order.shippingAddress;
             customerAddress = `${addr.street || ''}, ${addr.suburb || ''}, ${addr.city || ''}, ${addr.province || ''}, ${addr.country || ''}, ${addr.postalCode || ''}`.replace(/^,\s*|,\s*$/g, '').replace(/,\s*,/g, ',');
-            console.log('Formatted shipping address:', customerAddress);
         } else {
-            console.log('No address found in order object, checking for address ID...');
             // Try to fetch address by shippingAddressId if available
             if (order.shippingAddressId) {
-                console.log('Found shippingAddressId:', order.shippingAddressId, '- attempting to fetch address');
                 try {
-                    const addressResponse = await fetch(`http://localhost:8081/api/addresses/${order.shippingAddressId}`);
+                    const addressResponse = await fetch(`${API_BASE}/api/addresses/${order.shippingAddressId}`, { headers: getAuthHeaders(false) });
                     if (addressResponse.ok) {
                         const addressData = await addressResponse.json();
-                        console.log('Fetched address data:', addressData);
                         customerAddress = `${addressData.street || ''}, ${addressData.suburb || ''}, ${addressData.city || ''}, ${addressData.province || ''}, ${addressData.country || ''}, ${addressData.postalCode || ''}`.replace(/^,\s*|,\s*$/g, '').replace(/,\s*,/g, ',');
-                        console.log('Formatted address from fetched data:', customerAddress);
                     } else {
                         console.error('Failed to fetch address by ID');
                         customerAddress = 'Address not available';
@@ -130,8 +106,6 @@ class InvoiceService {
                     console.error('Error fetching address:', error);
                     customerAddress = 'Address fetch failed';
                 }
-            } else {
-                console.log('No address information found, using fallback');
             }
         }
         
@@ -470,10 +444,10 @@ class InvoiceService {
                 
                 <div class="customer-details">
                     <div class="section-title">Bill To:</div>
-                    <strong>${invoiceData.customer.name}</strong><br>
-                    Customer ID: #${invoiceData.customer.customerId}<br>
-                    ${invoiceData.customer.email}<br>
-                    ${invoiceData.customer.address}
+                    <strong>${escapeHtml(invoiceData.customer.name)}</strong><br>
+                    Customer ID: #${escapeHtml(invoiceData.customer.customerId)}<br>
+                    ${escapeHtml(invoiceData.customer.email)}<br>
+                    ${escapeHtml(invoiceData.customer.address)}
                 </div>
             </div>
             
@@ -489,12 +463,12 @@ class InvoiceService {
                 </div>
                 <div class="meta-item">
                     <div class="meta-label">Order ID</div>
-                    <div class="meta-value">#${invoiceData.order.id}</div>
+                    <div class="meta-value">#${escapeHtml(invoiceData.order.id)}</div>
                 </div>
                 <div class="meta-item">
                     <div class="meta-label">Status</div>
                     <div class="meta-value">
-                        <span class="status-badge status-${invoiceData.invoice.status.toLowerCase()}">${invoiceData.invoice.status}</span>
+                        <span class="status-badge status-${escapeHtml(invoiceData.invoice.status.toLowerCase())}">${escapeHtml(invoiceData.invoice.status)}</span>
                     </div>
                 </div>
             </div>
@@ -522,12 +496,12 @@ class InvoiceService {
                         return `
                         <tr>
                             <td>
-                                <div class="book-title">${item.description}</div>
-                                <div class="book-author">by ${item.author}</div>
-                                ${item.isbn ? `<div class="book-author">ISBN: ${item.isbn}</div>` : ''}
+                                <div class="book-title">${escapeHtml(item.description)}</div>
+                                <div class="book-author">by ${escapeHtml(item.author)}</div>
+                                ${item.isbn ? `<div class="book-author">ISBN: ${escapeHtml(item.isbn)}</div>` : ''}
                             </td>
                             <td>
-                                <span class="condition-badge condition-${item.condition.toLowerCase()}">${item.condition}</span>
+                                <span class="condition-badge condition-${escapeHtml(item.condition.toLowerCase())}">${escapeHtml(item.condition)}</span>
                             </td>
                             <td>${qty}</td>
                             <td>${invoiceData.totals.currency}${netUnit.toFixed(2)}</td>
@@ -560,7 +534,7 @@ class InvoiceService {
                 <h4>📝 Notes & Terms</h4>
                 <p><strong>Notes:</strong> ${invoiceData.notes}</p>
                 <p><strong>Terms:</strong> ${invoiceData.terms}</p>
-                <p><strong>Payment Method:</strong> ${invoiceData.order.paymentMethod}</p>
+                <p><strong>Payment Method:</strong> ${escapeHtml(invoiceData.order.paymentMethod)}</p>
             </div>
         </div>
     </div>
@@ -588,10 +562,8 @@ class InvoiceService {
             let userAddress = null;
             try {
                 const userId = localStorage.getItem('booklifyUserId');
-                console.log('Fetching address for userId:', userId);
                 if (userId) {
                     userAddress = await this.fetchUserAddress(userId);
-                    console.log('Fetched user address:', userAddress);
                 }
             } catch (addressError) {
                 console.warn('Could not fetch user address:', addressError);
@@ -622,7 +594,6 @@ class InvoiceService {
             }
             
             // Generate invoice data using order delivery address only
-            console.log('Using order delivery address from order data');
             const invoiceData = await this.generateInvoiceData(order, orderItems, user, null);
             
             // Generate HTML
@@ -820,7 +791,7 @@ class InvoiceService {
     static async fetchOrderById(orderId) {
         // First try to get all orders for the current user
         const userId = localStorage.getItem('booklifyUserId');
-        const ordersResponse = await fetch(`http://localhost:8081/api/orders/getByUserId/${userId}`);
+        const ordersResponse = await fetch(`${API_BASE}/api/orders/getByUserId/${userId}`, { headers: getAuthHeaders(false) });
         
         if (!ordersResponse.ok) throw new Error('Failed to fetch user orders');
         
@@ -838,7 +809,7 @@ class InvoiceService {
      */
     static async fetchOrderItemsByOrderId(orderId) {
         // Use the same endpoint as ordersPage.js without authentication
-        const response = await fetch(`http://localhost:8081/api/orderItems/getByOrderId/${orderId}`);
+        const response = await fetch(`${API_BASE}/api/orderItems/getByOrderId/${orderId}`, { headers: getAuthHeaders(false) });
         
         if (!response.ok) throw new Error('Failed to fetch order items');
         return await response.json();
@@ -854,52 +825,10 @@ class InvoiceService {
     static showToast(type, message) {
         // Use existing toast system if available, otherwise use alert
         if (typeof showToast === 'function') {
-            showToast(message, type);
+            showToast(message, type === 'error' ? 'danger' : type); // toastHelper uses Bootstrap's danger
         } else {
             if (window.showToast) window.showToast(message, 'info'); else alert(message);
         }
     }
 
-    /**
-     * Debug function to check address data for an order
-     * Usage in console: InvoiceService.debugOrderAddress(43)
-     */
-    static async debugOrderAddress(orderId) {
-        console.group(`🔍 Address Debug for Order ${orderId}`);
-        
-        try {
-            // Check order data
-            const order = await this.fetchOrderById(orderId);
-            console.log('📋 Order object:', order);
-            console.log('📍 Order deliveryAddress field:', order.deliveryAddress);
-            console.log('🏠 Order shippingAddress:', order.shippingAddress);
-            console.log('🆔 Order shippingAddressId:', order.shippingAddressId);
-
-            // Check session storage
-            const sessionData = sessionStorage.getItem('currentOrderAddress');
-            console.log('💾 Session storage data:', sessionData);
-
-            // Check localStorage
-            const localData = localStorage.getItem(`orderAddress_${orderId}`);
-            console.log('💿 Local storage data:', localData);
-
-            // Show what would be used
-            const userData = JSON.parse(localStorage.getItem('booklifyUserData') || '{}');
-            const invoiceData = await this.generateInvoiceData(order, [], userData, null);
-            console.log('📄 Final address that would be used:', invoiceData.customer.address);
-            
-        } catch (error) {
-            console.error('❌ Error debugging address:', error);
-        }
-        
-        console.groupEnd();
-    }
-}
-
-// Make debug function available globally
-window.debugOrderAddress = InvoiceService.debugOrderAddress.bind(InvoiceService);
-
-// Export for use in other modules
-if (typeof module !== 'undefined' && module.exports) {
-    module.exports = InvoiceService;
 }

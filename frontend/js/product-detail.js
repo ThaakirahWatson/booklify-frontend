@@ -16,73 +16,6 @@ class ProductDetailController {
         try {
             await this.loadBookDetails();
             this.setupEventListeners();
-            // Reload when inventory has been updated elsewhere (e.g., after purchase)
-            window.addEventListener('inventoryUpdated', async (e) => {
-                try {
-                    const updatedIds = (e && e.detail && e.detail.bookIds) || [];
-                    if (!updatedIds || updatedIds.length === 0) return;
-                    const currentId = this.currentBook && (this.currentBook.bookID ?? this.currentBook.bookId ?? this.currentBook.id);
-                    if (!currentId) return;
-                    // Normalize to strings to avoid type mismatches (number vs string)
-                    const normalized = updatedIds.map(id => String(id));
-                    if (normalized.includes(String(currentId))) {
-                        // Reload details for this book to reflect new availability
-                        await this.loadBookDetails();
-                    }
-                } catch (err) {
-                    console.warn('Error handling inventoryUpdated in product-detail:', err);
-                }
-            });
-
-            // Apply light-weight client-side decrements to improve perceived responsiveness
-            window.addEventListener('inventoryUpdatedClient', (e) => {
-                try {
-                    const { book, quantitySold } = e.detail || {};
-                    if (!book || (typeof quantitySold === 'undefined' || quantitySold === null)) return;
-
-                    // Normalize ids (backend payloads sometimes use bookID, bookId or id)
-                    const incomingBookId = book.bookID ?? book.bookId ?? book.id ?? null;
-                    // Debug: log the incoming event payload for diagnosis
-                    try {
-                        console.debug('inventoryUpdatedClient event received', { incomingBookId, quantitySold, rawBook: book });
-                    } catch (_) { /* ignore */ }
-                    if (!incomingBookId) return;
-
-                    const currentId = this.currentBook && (this.currentBook.bookID ?? this.currentBook.bookId ?? this.currentBook.id);
-                    try {
-                        console.debug('product-detail current state before decrement', {
-                            currentId,
-                            booksByConditionSummary: Object.fromEntries(Object.keys(this.booksByCondition || {}).map(k => [k, (this.booksByCondition[k] || []).length]))
-                        });
-                    } catch (_) { /* ignore */ }
-                    if (!currentId) return;
-
-                    if (String(incomingBookId) === String(currentId)) {
-                        // Update currentBook.available and re-render conditions
-                        this.currentBook.available = Math.max(0, (this.currentBook.available || 0) - quantitySold);
-                        if (this.booksByCondition) {
-                            // Find the book within grouped list and decrement available there too
-                            for (const cond in this.booksByCondition) {
-                                this.booksByCondition[cond] = this.booksByCondition[cond].map(b => {
-                                    const bId = b.bookID ?? b.bookId ?? b.id;
-                                            if (bId && String(bId) === String(incomingBookId)) {
-                                                // Use normalizeAvailable to get authoritative availability
-                                                const currentAvail = this.normalizeAvailable(b);
-                                                b.available = Math.max(0, currentAvail - quantitySold);
-                                            }
-                                            return b;
-                                        }).filter(b => {
-                                            const avail = this.normalizeAvailable(b);
-                                            return avail > 0;
-                                        });
-                            }
-                        }
-                        this.renderBookDetailsWithConditions(this.currentBook, this.booksByCondition);
-                    }
-                } catch (err) {
-                    console.warn('inventoryUpdatedClient handler error (product-detail):', err);
-                }
-            });
         } catch (error) {
             console.error('Failed to initialize product detail page:', error);
             this.showError(error.message);
@@ -104,7 +37,7 @@ class ProductDetailController {
 
         if (bookTitle) {
             // If title is provided, fetch all books with that title
-            const response = await fetch(`http://localhost:8081/api/book/search/title?query=${encodeURIComponent(bookTitle)}`);
+            const response = await fetch(`${API_BASE}/api/book/search/title?query=${encodeURIComponent(bookTitle)}`);
             if (!response.ok) {
                 throw new Error('Failed to fetch books by title');
             }
@@ -118,7 +51,7 @@ class ProductDetailController {
             mainBook = allSimilarBooks[0];
         } else if (bookId) {
             // Original behavior: fetch by ID
-            const response = await fetch(`http://localhost:8081/api/book/read/${bookId}`);
+            const response = await fetch(`${API_BASE}/api/book/read/${bookId}`);
             if (!response.ok) {
                 throw new Error('Failed to fetch book details');
             }
@@ -126,7 +59,7 @@ class ProductDetailController {
             mainBook = await response.json();
             
             // Fetch all books with the same title to get different conditions
-            const allBooksResponse = await fetch('http://localhost:8081/api/book/getAll');
+            const allBooksResponse = await fetch(`${API_BASE}/api/book/getAll`);
             if (allBooksResponse.ok) {
                 const allBooks = await allBooksResponse.json();
                 allSimilarBooks = allBooks.filter(book => 
@@ -212,14 +145,14 @@ class ProductDetailController {
 
     showError(message) {
         if (this.productDetailContainer) {
-            this.productDetailContainer.innerHTML = `<div class="alert alert-danger text-center">${message}</div>`;
+            this.productDetailContainer.innerHTML = `<div class="alert alert-danger text-center">${escapeHtml(message)}</div>`;
         }
     }
 
     //Render book details HTML with conditions
 
     renderBookDetailsWithConditions(book, booksByCondition) {
-        const imageUrl = `http://localhost:8081/api/book/image/${book.bookID}`;
+        const imageUrl = `${API_BASE}/api/book/image/${book.bookID}`;
         const uploadedDate = new Date(book.uploadedDate).toLocaleDateString();
 
         // Generate condition options HTML
@@ -229,21 +162,21 @@ class ProductDetailController {
             <div class="row g-5">
                 <div class="col-lg-5">
                     <div class="product-image-container">
-                        <img id="bookImage" src="${imageUrl}" alt="${book.title}" class="img-fluid rounded shadow-sm">
+                        <img id="bookImage" src="${imageUrl}" alt="${escapeHtml(book.title)}" class="img-fluid rounded shadow-sm">
                     </div>
                 </div>
                 <div class="col-lg-7">
-                    <h1 class="fw-bold" id="bookTitle">${book.title}</h1>
-                    <p class="text-muted fs-5 mb-2" id="bookAuthor">by ${book.author}</p>
+                    <h1 class="fw-bold" id="bookTitle">${escapeHtml(book.title)}</h1>
+                    <p class="text-muted fs-5 mb-2" id="bookAuthor">by ${escapeHtml(book.author)}</p>
                     <div class="mb-2">
-                        <span class="text-muted small" id="bookPublisher">${book.publisher || 'Unknown Publisher'}</span>
-                        ${book.isbn ? `<br><span class="text-muted small" id="bookIsbn">ISBN: ${book.isbn}</span>` : ''}
-                        <br><span class="text-muted small">${book.publicationYear || 'Unknown Year'}</span>
+                        <span class="text-muted small" id="bookPublisher">${escapeHtml(book.publisher || 'Unknown Publisher')}</span>
+                        ${book.isbn ? `<br><span class="text-muted small" id="bookIsbn">ISBN: ${escapeHtml(book.isbn)}</span>` : ''}
+                        <br><span class="text-muted small">${escapeHtml(book.publicationYear || 'Unknown Year')}</span>
                     </div>
 
                     <div class="mb-4">
                         <h5 class="fw-bold">Description</h5>
-                        <p id="bookDescription">${book.description || 'No description provided.'}</p>
+                        <p id="bookDescription">${escapeHtml(book.description || 'No description provided.')}</p>
                     </div>
 
                     <!-- Condition Selection Section -->
@@ -387,13 +320,13 @@ class ProductDetailController {
                 : `<div class="text-success fw-bold">${quantity} Available</div>`;
 
             // View options button only (no add-to-cart or favorite)
-            const viewBtnHtml = `<button class="btn btn-outline-secondary btn-sm view-sellers-btn" data-condition="${condition}"><i class="bi bi-eye me-1"></i> VIEW OPTIONS</button>`;
+            const viewBtnHtml = `<button class="btn btn-outline-secondary btn-sm view-sellers-btn" data-condition="${escapeHtml(condition)}"><i class="bi bi-eye me-1"></i> VIEW OPTIONS</button>`;
 
             html += `
-                <div class="condition-option border rounded mb-3 p-3" data-condition="${condition}">
+                <div class="condition-option border rounded mb-3 p-3" data-condition="${escapeHtml(condition)}">
                     <div class="row align-items-center">
                         <div class="col-md-3">
-                            <h6 class="fw-bold text-${details.color} mb-1">${condition}</h6>
+                            <h6 class="fw-bold text-${details.color} mb-1">${escapeHtml(condition)}</h6>
                             ${availabilityHtml}
                         </div>
                         <div class="col-md-4">
@@ -418,33 +351,33 @@ class ProductDetailController {
 
     //Render book details HTML (original function kept for compatibility)
     renderBookDetails(book) {
-        const imageUrl = `http://localhost:8081/api/book/image/${book.bookID}`;
+        const imageUrl = `${API_BASE}/api/book/image/${book.bookID}`;
         const uploadedDate = new Date(book.uploadedDate).toLocaleDateString();
 
         const bookDetailsHtml = `
             <div class="row g-5">
                 <div class="col-lg-5">
                     <div class="product-image-container">
-                        <img id="bookImage" src="${imageUrl}" alt="${book.title}" class="img-fluid rounded shadow-sm">
+                        <img id="bookImage" src="${imageUrl}" alt="${escapeHtml(book.title)}" class="img-fluid rounded shadow-sm">
                     </div>
                 </div>
                 <div class="col-lg-7">
-                    <h1 class="fw-bold" id="bookTitle">${book.title}</h1>
-                    <p class="text-muted fs-5 mb-2" id="bookAuthor">by ${book.author}</p>
+                    <h1 class="fw-bold" id="bookTitle">${escapeHtml(book.title)}</h1>
+                    <p class="text-muted fs-5 mb-2" id="bookAuthor">by ${escapeHtml(book.author)}</p>
                     <div class="d-flex align-items-center mb-4">
-                         <span class="badge bg-secondary me-2" id="bookCondition">${book.condition}</span>
-                         ${book.isbn ? `<span class="text-muted small" id="bookIsbn">ISBN: ${book.isbn}</span>` : ''}
+                         <span class="badge bg-secondary me-2" id="bookCondition">${escapeHtml(book.condition)}</span>
+                         ${book.isbn ? `<span class="text-muted small" id="bookIsbn">ISBN: ${escapeHtml(book.isbn)}</span>` : ''}
                     </div>
 
                     <h2 class="text-purple fw-bold mb-4" id="bookPrice">R${book.price.toFixed(2)}</h2>
                     
                     <div class="mb-4">
                         <h5 class="fw-bold">Description</h5>
-                        <p id="bookDescription">${book.description || 'No description provided.'}</p>
+                        <p id="bookDescription">${escapeHtml(book.description || 'No description provided.')}</p>
                     </div>
 
                     <div class="book-meta border-top pt-3">
-                        <p class="mb-1"><strong class="me-2">Publisher:</strong><span id="bookPublisher">${book.publisher || 'N/A'}</span></p>
+                        <p class="mb-1"><strong class="me-2">Publisher:</strong><span id="bookPublisher">${escapeHtml(book.publisher || 'N/A')}</span></p>
                         <p class="mb-1"><strong class="me-2">Date Listed:</strong><span id="bookUploadedDate">${uploadedDate}</span></p>
                     </div>
 
@@ -468,17 +401,6 @@ class ProductDetailController {
         // Determine total available. Compute grouped sum first.
         let totalAvailable = this.computeTotalAvailable(this.booksByCondition);
 
-        // Debug logging to help trace availability decisions
-        try {
-            console.debug('product-detail availability debug', {
-                bookId: this.currentBook && this.currentBook.bookID,
-                mainAvailable: this.currentBook && this.currentBook.available,
-                mainIsAvailable: this.currentBook && this.currentBook.isAvailable,
-                groupedSum: totalAvailable,
-                booksByCondition: this.booksByCondition
-            });
-        } catch (e) { /* ignore */ }
-
         // If the main book provides an explicit availability or isAvailable flag, treat it as authoritative.
         // This prevents grouped fallbacks (which assume missing counts => 1) from incorrectly showing stock.
         if (this.currentBook) {
@@ -492,31 +414,6 @@ class ProductDetailController {
             }
         }
 
-        // If ?debug=true is present in URL, append a visible debug box showing availability reasoning
-        try {
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.get('debug') === 'true') {
-                let dbg = this.productDetailContainer.querySelector('#productAvailabilityDebug');
-                if (!dbg) {
-                    dbg = document.createElement('pre');
-                    dbg.id = 'productAvailabilityDebug';
-                    dbg.style.background = '#fff3cd';
-                    dbg.style.padding = '8px';
-                    dbg.style.border = '1px solid #ffeeba';
-                    dbg.style.color = '#856404';
-                    dbg.style.marginTop = '12px';
-                    this.productDetailContainer.appendChild(dbg);
-                }
-                dbg.textContent = JSON.stringify({
-                    bookId: this.currentBook && this.currentBook.bookID,
-                    mainAvailable: this.currentBook && this.currentBook.available,
-                    mainIsAvailable: this.currentBook && this.currentBook.isAvailable,
-                    groupedSum: this.computeTotalAvailable(this.booksByCondition),
-                    finalTotalAvailable: totalAvailable,
-                    booksByCondition: this.booksByCondition
-                }, null, 2);
-            }
-        } catch (e) { /* ignore */ }
 
         // If total availability is zero, show a prominent sold-out alert at top and disable add to cart
         if (totalAvailable <= 0) {
@@ -561,15 +458,6 @@ class ProductDetailController {
             window.location.href = 'login.html';
             return;
         }
-
-        // Debug helper: show a visible toast if ?debug=true is present
-        try {
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.get('debug') === 'true') {
-                // small visual toast so the tester knows the click reached here
-                if (window.showToast) window.showToast('handleAddToCart invoked', 'info', 1500);
-            }
-        } catch (e) { /* ignore */ }
 
         // Normalize the input: it can be a full book object or an id
         let bookToAdd = null;
@@ -617,7 +505,6 @@ class ProductDetailController {
 
         // Debug: log resolved book and user context
         try {
-            console.debug('handleAddToCart - resolved', { bookToAdd, bookId, condition, currentUserId: userId });
         } catch (e) { /* ignore */ }
 
         // Prevent the owner/seller from purchasing their own listing
@@ -631,7 +518,7 @@ class ProductDetailController {
             }
         } catch (e) {
             // If something goes wrong reading owner, log for diagnostics and continue
-            console.debug('owner check failed', e);
+            console.warn('owner check failed', e);
         }
 
         // Verify availability using the authoritative `available` field and normalize non-numeric values
@@ -641,7 +528,6 @@ class ProductDetailController {
             return;
         }
 
-        console.log('Adding book to cart:', bookToAdd);
 
         try {
             let cart = await CartService.getCartByUserId(userId);
@@ -713,7 +599,7 @@ class ProductDetailController {
         // Generate seller options HTML
         let sellersHtml = `
             <div class="mb-3">
-                <p class="text-muted mb-3">Choose from ${sellersWithStock.length} seller${sellersWithStock.length > 1 ? 's' : ''} currently in stock offering this book in ${condition} condition:</p>
+                <p class="text-muted mb-3">Choose from ${sellersWithStock.length} seller${sellersWithStock.length > 1 ? 's' : ''} currently in stock offering this book in ${escapeHtml(condition)} condition:</p>
             </div>
         `;
 
@@ -727,7 +613,7 @@ class ProductDetailController {
                     <div class="row align-items-center">
                         <div class="col-md-2">
                             ${isLowestPrice ? '<span class="badge bg-success mb-2">Best Price</span><br>' : ''}
-                            <small class="text-muted">Seller #${book.userID || 'Unknown'}</small>
+                            <small class="text-muted">Seller #${escapeHtml(book.userID || 'Unknown')}</small>
                             <div class="mt-1 small ${sellerAvail > 0 ? 'text-success' : 'text-danger'}">${sellerAvail > 0 ? sellerAvail + ' available' : 'Out of stock'}</div>
                         </div>
                         <div class="col-md-3">
@@ -735,12 +621,12 @@ class ProductDetailController {
                             <small class="text-muted">Listed: ${uploadDate}</small>
                         </div>
                         <div class="col-md-4">
-                            <p class="mb-1 small">${book.description ? book.description.substring(0, 80) + (book.description.length > 80 ? '...' : '') : 'No additional description'}</p>
+                            <p class="mb-1 small">${book.description ? escapeHtml(book.description.substring(0, 80) + (book.description.length > 80 ? '...' : '')) : 'No additional description'}</p>
                         </div>
                         <div class="col-md-3">
                             <button class="btn ${isLowestPrice ? 'btn-success' : 'btn-purple'} btn-sm w-100 select-seller-btn" 
                                     data-book-id="${book.bookID}" 
-                                    data-condition="${condition}"
+                                    data-condition="${escapeHtml(condition)}"
                                     data-price="${book.price}"
                                     ${sellerAvail <= 0 ? 'disabled aria-disabled="true"' : ''}>
                                 <i class="bi bi-cart-plus me-1"></i> 
@@ -758,7 +644,6 @@ class ProductDetailController {
         modalContent.querySelectorAll('.select-seller-btn').forEach(button => {
             button.addEventListener('click', async (e) => {
                 try {
-                    console.debug('select-seller-btn click', { dataset: e.target.dataset });
                 } catch (err) { /* ignore */ }
                 const bookId = e.target.dataset.bookId;
                 const condition = e.target.dataset.condition;
@@ -821,7 +706,7 @@ class ProductDetailController {
 
     //Fetch reviews from the backend
     async fetchReviews(bookId) {
-        const response = await fetch(`http://localhost:8081/reviews/book/${bookId}`);
+        const response = await fetch(`${API_BASE}/reviews/book/${bookId}`);
 
         if (response.status === 204) {
             return [];
@@ -907,11 +792,11 @@ class ProductDetailController {
                 <div class="stars text-warning">
                     ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}
                 </div>
-                <span class="fw-semibold">${reviewerName}</span>
+                <span class="fw-semibold">${escapeHtml(reviewerName)}</span>
             </div>
             ${actionButtons}
         </div>
-        <p class="review-text">${this.escapeHtml(review.reviewComment)}</p>
+        <p class="review-text">${escapeHtml(review.reviewComment)}</p>
     `;
 
         // Setup event listeners for edit/delete buttons
@@ -947,7 +832,7 @@ class ProductDetailController {
         try {
             const token = localStorage.getItem('booklifyToken');
             const reviewId = review.reviewId || review.reviewID;
-            const response = await fetch(`http://localhost:8081/reviews/delete/${reviewId}`, {
+            const response = await fetch(`${API_BASE}/reviews/delete/${reviewId}`, {
                 method: 'DELETE',
                 headers: {
                     'Authorization': `Bearer ${token}`,
@@ -972,18 +857,6 @@ class ProductDetailController {
             console.error('Failed to delete review:', error);
             if (window.showToast) window.showToast('Failed to delete review: ' + error.message, 'danger'); else alert('Failed to delete review: ' + error.message);
         }
-    }
-
-    //Escape HTML to prevent XSS
-    escapeHtml(str) {
-        if (str === null || str === undefined) return '';
-        return String(str).replace(/[&<>"']/g, s => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        }[s]));
     }
 
 
@@ -1011,7 +884,7 @@ class ProductDetailController {
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="reviewModalTitle">Write a Review</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <form id="reviewForm">
@@ -1132,8 +1005,8 @@ class ProductDetailController {
         const isEditing = existingReview && (existingReview.reviewId || existingReview.reviewID);
         const reviewId = existingReview?.reviewId || existingReview?.reviewID;
         const url = isEditing
-            ? `http://localhost:8081/reviews/update/${reviewId}`
-            : 'http://localhost:8081/reviews/create';
+            ? `${API_BASE}/reviews/update/${reviewId}`
+            : `${API_BASE}/reviews/create`;
         const method = isEditing ? 'PUT' : 'POST';
 
         const token = localStorage.getItem('booklifyToken');
@@ -1185,7 +1058,7 @@ class ProductDetailController {
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">All Reviews</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
                         <!-- Reviews will be populated here -->
@@ -1229,10 +1102,10 @@ class ProductDetailController {
                     ${type === 'success' ? '✓' : type === 'error' ? '✗' : 'ℹ'} 
                     ${type === 'success' ? 'Success' : type === 'error' ? 'Error' : 'Info'}
                 </strong>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
             </div>
             <div class="toast-body">
-                ${message}
+                ${escapeHtml(message)}
             </div>
         `;
 

@@ -4,7 +4,7 @@
   "description": "Online book store - Group Assignment for 2025",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test",
     "start": "http-server ./frontend -p 3000 --cors -c-1"
   },
   "keywords": [],

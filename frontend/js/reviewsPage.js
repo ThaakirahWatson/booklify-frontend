@@ -54,10 +54,8 @@ class ReviewsPage {
     async loadUserReviews() {
         try {
             this.showLoading(true);
-            console.log('Loading all reviews for admin...');
             // For admin, load all reviews instead of just user's reviews
             this.userReviews = await ReviewService.getAllReviews();
-            console.log('Reviews loaded:', this.userReviews);
             this.filteredReviews = [...this.userReviews];
         } catch (error) {
             console.error('Failed to load reviews:', error);
@@ -208,13 +206,13 @@ class ReviewsPage {
                             </div>
                         </div>
                         
-                        <h6 class="fw-bold mb-2">${bookTitle}</h6>
-                        <p class="mb-2">${review.reviewComment || review.comment}</p>
+                        <h6 class="fw-bold mb-2">${escapeHtml(bookTitle)}</h6>
+                        <p class="mb-2">${escapeHtml(review.reviewComment || review.comment)}</p>
                         
                         <div class="mb-2">
                             <small class="text-muted">
                                 <i class="bi bi-person me-1"></i>
-                                <strong>User:</strong> ${userName} (${userEmail})
+                                <strong>User:</strong> ${escapeHtml(userName)} (${escapeHtml(userEmail)})
                             </small>
                         </div>
                         
@@ -275,9 +273,7 @@ class ReviewsPage {
 
     async editReview(reviewId) {
         try {
-            console.log('Editing review with ID:', reviewId);
             const review = await ReviewService.getReviewById(reviewId);
-            console.log('Review loaded for editing:', review);
             if (review) {
                 this.showEditModal(review);
             }
@@ -295,7 +291,7 @@ class ReviewsPage {
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title">Edit Review</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
                             <form id="editReviewForm">
@@ -313,7 +309,7 @@ class ReviewsPage {
                                         id="editReviewComment" 
                                         rows="3" 
                                         required
-                                    >${review.reviewComment || review.comment}</textarea>
+                                    >${escapeHtml(review.reviewComment || review.comment)}</textarea>
                                 </div>
                             </form>
                         </div>
@@ -358,11 +354,9 @@ class ReviewsPage {
 
     async updateReview(reviewId) {
         try {
-            console.log('Updating review with ID:', reviewId);
             const rating = parseInt(document.getElementById('editRatingInput').value);
             const comment = document.getElementById('editReviewComment').value.trim();
 
-            console.log('Update data:', { rating, comment });
 
             if (!rating || rating < 1 || rating > 5) {
                 alert('Please select a valid rating (1-5 stars)');

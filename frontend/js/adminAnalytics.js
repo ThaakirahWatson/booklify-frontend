@@ -11,7 +11,6 @@ class AdminAnalytics {
 
     async initializeDashboard() {
         try {
-            console.log('Loading admin analytics data...');
             
             // Load all required data with error handling for each service
             const [users, books, orders, orderItems, reviews] = await Promise.all([
@@ -48,19 +47,6 @@ class AdminAnalytics {
                 };
             });
 
-            console.log('Data loaded:', { 
-                users: users.length, 
-                books: books.length, 
-                orders: orders.length,
-                enhancedOrders: enhancedOrders.length, 
-                orderItems: orderItems.length, 
-                reviews: reviews.length 
-            });
-
-            // Log sample order data for debugging
-            if (enhancedOrders.length > 0) {
-                console.log('Sample enhanced order:', enhancedOrders[0]);
-            }
 
             // Create analytics sections
             this.createAnalyticsHTML();
@@ -87,7 +73,7 @@ class AdminAnalytics {
                 analyticsContainer.innerHTML = `
                     <div class="alert alert-danger" role="alert">
                         <i class="bi bi-exclamation-triangle me-2"></i>
-                        <strong>Error loading analytics data:</strong> ${error.message}
+                        <strong>Error loading analytics data:</strong> ${escapeHtml(error.message)}
                         <button class="btn btn-sm btn-outline-danger ms-2" onclick="window.adminAnalytics.refreshData()">
                             <i class="bi bi-arrow-clockwise me-1"></i>Retry
                         </button>
@@ -99,7 +85,6 @@ class AdminAnalytics {
 
     // Refresh analytics data
     async refreshData() {
-        console.log('Refreshing analytics data...');
         const analyticsContainer = document.getElementById('analyticsSection');
         if (analyticsContainer) {
             analyticsContainer.innerHTML = '<div class="text-center p-5"><i class="bi bi-arrow-clockwise fa-spin fs-1 text-primary"></i><br>Loading analytics...</div>';
@@ -235,7 +220,6 @@ class AdminAnalytics {
         const analyticsSection = document.getElementById('analyticsSection');
         if (analyticsSection) {
             analyticsSection.innerHTML = analyticsHTML;
-            console.log('Analytics content inserted into dedicated section');
         } else {
             console.error('Analytics section not found. Cannot insert analytics content.');
         }
@@ -243,15 +227,11 @@ class AdminAnalytics {
 
     createRevenueChart(orders) {
         try {
-            console.log('Creating revenue chart with orders:', orders?.length || 0);
             const revenueData = ChartService.processRevenueData(orders || []);
-            console.log('Processed revenue data:', revenueData?.length || 0, 'data points');
             
             this.charts.revenue = ChartService.createRevenueChart('revenueChart', revenueData);
             
-            if (this.charts.revenue) {
-                console.log('Revenue chart created successfully');
-            } else {
+            if (!this.charts.revenue) {
                 console.error('Revenue chart creation returned null');
             }
         } catch (error) {
@@ -272,7 +252,6 @@ class AdminAnalytics {
         try {
             const statusData = ChartService.processOrderStatusData(orderItems || []);
             this.charts.orderStatus = ChartService.createOrderStatusChart('orderStatusChart', statusData);
-            console.log('Order status chart created successfully');
         } catch (error) {
             console.error('Failed to create order status chart:', error);
         }
@@ -282,7 +261,6 @@ class AdminAnalytics {
         try {
             const userData = ChartService.processUserRegistrationData(users || []);
             this.charts.userTrend = ChartService.createUserTrendChart('userTrendChart', userData);
-            console.log('User trend chart created successfully');
         } catch (error) {
             console.error('Failed to create user trend chart:', error);
         }
@@ -294,7 +272,6 @@ class AdminAnalytics {
         try {
             const ratingData = ChartService.processRatingData(reviews || []);
             this.charts.rating = ChartService.createRatingChart('ratingChart', ratingData);
-            console.log('Rating chart created successfully');
         } catch (error) {
             console.error('Failed to create rating chart:', error);
         }
@@ -302,7 +279,6 @@ class AdminAnalytics {
 
     createTopBooksChart(orders, books) {
         try {
-            console.log('Creating top books chart with data:', { orders: orders?.length, books: books?.length });
             
             // Process data to find top selling books
             const bookSales = {};
@@ -322,8 +298,6 @@ class AdminAnalytics {
                 }
             });
 
-            console.log('Book sales data:', bookSales);
-            console.log('Total order items processed:', totalOrdersProcessed);
 
             // Get top 5 books with full book details
             const topBooks = Object.entries(bookSales)
@@ -335,7 +309,6 @@ class AdminAnalytics {
                         String(b.id) === String(bookId)
                     );
                     
-                    console.log(`Found book for ID ${bookId}:`, book?.title || 'Not found');
                     
                     return {
                         title: book?.title || `Book ID: ${bookId}`,
@@ -345,7 +318,6 @@ class AdminAnalytics {
                     };
                 });
 
-            console.log('Top books for chart:', topBooks);
 
             // If no real data, create sample data for visualization
             if (topBooks.length === 0) {
@@ -362,7 +334,6 @@ class AdminAnalytics {
                 this.charts.topBooks = ChartService.createTopBooksChart('topBooksChart', topBooks);
             }
             
-            console.log('Top books chart created successfully');
         } catch (error) {
             console.error('Failed to create top books chart:', error);
         }

@@ -12,8 +12,6 @@ class EmailService {
      * @returns {Promise<Object>} Invoice delivery result
      */
     static async sendInvoiceByEmail(customerEmail, customerName, invoiceData, invoiceHTML) {
-        console.log('Processing invoice delivery for:', customerEmail);
-        console.log('Invoice data:', invoiceData);
         
         try {
             // Try backend email service first
@@ -23,7 +21,6 @@ class EmailService {
             }
             
             // Fallback to client-side delivery if backend fails
-            console.log('📧 Backend email failed - using client-side delivery');
             
             // Save invoice for future access
             await this.saveInvoiceLocally(customerEmail, customerName, invoiceData, invoiceHTML);
@@ -58,7 +55,6 @@ class EmailService {
      */
     static async sendViaBackendEmail(customerEmail, customerName, invoiceData, invoiceHTML) {
         try {
-            console.log('🔄 Attempting Spring Boot email service...');
             
             // Generate PDF for attachment
             const pdfBase64 = await this.generateInvoicePDFBase64(invoiceHTML);
@@ -77,15 +73,9 @@ class EmailService {
                 }] : []
             };
             
-            console.log('📤 Sending email request to Spring Boot backend...');
-            console.log('Email request:', {
-                to: emailRequest.to,
-                subject: emailRequest.subject,
-                attachments: emailRequest.attachments ? emailRequest.attachments.length : 0
-            });
             
             // Send to Spring Boot API endpoint
-            const response = await fetch('http://localhost:8081/api/emails/send-invoice', {
+            const response = await fetch(`${API_BASE}/api/emails/send-invoice`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -95,7 +85,6 @@ class EmailService {
                 body: JSON.stringify(emailRequest)
             });
             
-            console.log('Response status:', response.status);
             
             if (!response.ok) {
                 let errorMessage = `HTTP ${response.status}`;
@@ -112,7 +101,6 @@ class EmailService {
             }
             
             const result = await response.json();
-            console.log('✅ Spring Boot email sent successfully:', result);
             
             // Validate Spring Boot response format
             if (result.success) {
@@ -176,22 +164,22 @@ class EmailService {
         </div>
         
         <div class="content">
-            <h2>Dear ${customerName},</h2>
+            <h2>Dear ${escapeHtml(customerName)},</h2>
             
             <p>We're excited to confirm that your order has been successfully processed! 🎉</p>
             
             <div class="highlight">
                 <strong>Order Summary:</strong><br>
-                📋 Order #: ${invoiceData.order.id}<br>
-                📅 Date: ${invoiceData.invoice.date}<br>
+                📋 Order #: ${escapeHtml(invoiceData.order.id)}<br>
+                📅 Date: ${escapeHtml(invoiceData.invoice.date)}<br>
                 💰 Total: ${invoiceData.totals.currency}${invoiceData.totals.totalAmount.toFixed(2)}<br>
-                📦 Status: ${invoiceData.invoice.status}
+                📦 Status: ${escapeHtml(invoiceData.invoice.status)}
             </div>
             
             <p><strong>📚 Books Ordered:</strong></p>
             <ul>
                 ${invoiceData.items.map(item => 
-                    `<li>${item.description} by ${item.author} - ${invoiceData.totals.currency}${item.total.toFixed(2)}</li>`
+                    `<li>${escapeHtml(item.description)} by ${escapeHtml(item.author)} - ${invoiceData.totals.currency}${item.total.toFixed(2)}</li>`
                 ).join('')}
             </ul>
             
@@ -226,7 +214,6 @@ class EmailService {
      */
     static async generateInvoicePDFBase64(invoiceHTML) {
         try {
-            console.log('📄 Generating PDF for email attachment...');
             
             // Load jsPDF if not already loaded
             if (!window.jsPDF) {
@@ -285,7 +272,6 @@ class EmailService {
             const script = document.createElement('script');
             script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
             script.onload = () => {
-                console.log('✅ jsPDF loaded');
                 resolve();
             };
             script.onerror = reject;
@@ -311,7 +297,6 @@ class EmailService {
             filtered.push(sentRecord);
             
             localStorage.setItem('booklify_sent_invoices', JSON.stringify(filtered));
-            console.log('📝 Marked invoice as sent:', orderId);
             
         } catch (error) {
             console.error('Error marking invoice as sent:', error);
@@ -328,7 +313,6 @@ class EmailService {
      */
     static async saveInvoiceLocally(customerEmail, customerName, invoiceData, invoiceHTML) {
         try {
-            console.log('💾 Saving invoice locally for:', customerEmail);
             
             // Get existing invoices
             const savedInvoices = JSON.parse(localStorage.getItem('booklify_saved_invoices') || '[]');
@@ -350,11 +334,9 @@ class EmailService {
             if (existingIndex >= 0) {
                 // Update existing record
                 savedInvoices[existingIndex] = invoiceRecord;
-                console.log('📝 Updated existing invoice record');
             } else {
                 // Add new record
                 savedInvoices.push(invoiceRecord);
-                console.log('➕ Added new invoice record');
             }
             
             localStorage.setItem('booklify_saved_invoices', JSON.stringify(savedInvoices));
@@ -404,7 +386,7 @@ class EmailService {
                 <div class="modal-content">
                     <div class="modal-header bg-primary text-white">
                         <h5 class="modal-title">📧 Email Setup Guide</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <div class="alert alert-info">
@@ -489,9 +471,8 @@ class EmailService {
         if (navigator.share) {
             try {
                 await navigator.share(shareData);
-                console.log('Invoice shared successfully');
             } catch (error) {
-                console.log('Share cancelled or failed:', error);
+                console.error('Share cancelled or failed:', error);
                 this.copyInvoiceLink(invoiceData.order.id);
             }
         } else {
@@ -530,7 +511,7 @@ class EmailService {
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">📋 Copy Invoice Link</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
                         <p>Copy this link to share your invoice:</p>
@@ -576,7 +557,6 @@ class EmailService {
                 }
             }, 1000);
             
-            console.log('Invoice opened in new window as fallback');
         } catch (error) {
             console.error('Could not open invoice window:', error);
         }
@@ -656,7 +636,7 @@ class EmailService {
             actionsHTML = `
                 <div class="mt-2">
                     ${actions.map((action, index) => 
-                        `<button type="button" class="btn btn-sm btn-outline-${type} me-2" data-action="${index}">${action.text}</button>`
+                        `<button type="button" class="btn btn-sm btn-outline-${type} me-2" data-action="${index}">${escapeHtml(action.text)}</button>`
                     ).join('')}
                 </div>
             `;
@@ -666,11 +646,11 @@ class EmailService {
             <div>
                 <div class="d-flex align-items-start">
                     <div class="flex-grow-1">
-                        <strong>${title}</strong><br>
-                        <small>${message}</small>
+                        <strong>${escapeHtml(title)}</strong><br>
+                        <small>${escapeHtml(message)}</small>
                         ${actionsHTML}
                     </div>
-                    <button type="button" class="btn-close ms-2" data-bs-dismiss="alert"></button>
+                    <button type="button" class="btn-close ms-2" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
             </div>
         `;
@@ -724,8 +704,6 @@ class EmailService {
      */
     static async sendInvoiceAfterPayment(orderId, userData) {
         try {
-            console.log('Auto-sending invoice for order:', orderId);
-            console.log('User data:', userData);
             
             // Check if we have necessary data
             if (!userData || !userData.email) {
@@ -740,58 +718,20 @@ class EmailService {
                 return false;
             }
             
-            // Quick backend availability check
-            const backendAvailable = await this.checkBackendEmailService();
-            if (backendAvailable) {
-                console.log('✅ Email backend detected - will attempt real email sending');
-            } else {
-                console.log('⚠️ Email backend not available - will use fallback delivery');
-            }
-            
             // Generate invoice data using InvoiceService
             const invoiceData = await window.InvoiceService.generateInvoiceDataOnly(orderId, userData);
             const invoiceHTML = window.InvoiceService.generateInvoiceHTML(invoiceData);
             
-            console.log('Generated invoice data:', invoiceData);
             
             // Send email (will try backend first, fallback to client-side)
             const result = await this.sendInvoiceByEmail(userData.email, userData.fullName || userData.name, invoiceData, invoiceHTML);
             
-            console.log('Email sending result:', result);
             
             return result && result.success;
             
         } catch (error) {
             console.error('Auto-invoice sending failed:', error);
             this.createNotification('danger', '❌ Invoice Error', `Failed to process invoice for order #${orderId}`, 8000);
-            return false;
-        }
-    }
-
-    /**
-     * Check if backend email service is available
-     * @returns {Promise<boolean>} Backend availability
-     */
-    static async checkBackendEmailService() {
-        try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 2000); // 2 second timeout
-            
-            const response = await fetch('http://localhost:8081/api/emails/send-invoice', {
-                method: 'HEAD', // Just check if endpoint exists
-                signal: controller.signal,
-                headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('booklifyToken')}`
-                }
-            });
-            
-            clearTimeout(timeoutId);
-            
-            // Even if unauthorized, it means the endpoint exists
-            return response.status !== 404;
-            
-        } catch (error) {
-            // Network error, timeout, or 404 - backend not available
             return false;
         }
     }
@@ -816,16 +756,13 @@ class EmailService {
     static async sendInvoiceOnStatusChange(orderId, newStatus, userData) {
         try {
             if (!this.shouldSendInvoice(newStatus)) {
-                console.log('Order status does not require invoice:', newStatus);
                 return false;
             }
 
-            console.log('Order status changed to:', newStatus, 'sending invoice for order:', orderId);
             
             // Check if invoice was already sent for this order
             const sentInvoices = JSON.parse(localStorage.getItem('booklify_sent_invoices') || '[]');
             if (sentInvoices.includes(orderId.toString())) {
-                console.log('Invoice already sent for order:', orderId);
                 return false;
             }
 
@@ -847,5 +784,5 @@ class EmailService {
     }
 }
 
-// Export for use in other modules
-export default EmailService;
+// Classic script: expose globally (an ES export here is a SyntaxError and stopped the file loading)
+window.EmailService = EmailService;

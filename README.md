@@ -57,7 +57,7 @@ Booklify is a comprehensive online marketplace platform that connects students a
 
 ### Architecture
 - **SPA (Single Page Application)** principles
-- **RESTful API** integration (Backend API endpoint: `http://localhost:8081/api`)
+- **RESTful API** integration (backend at `http://localhost:8081`; most endpoints under `/api`, reviews under `/reviews`)
 - **Service-based architecture** for separation of concerns
 - **Modular JavaScript** with dedicated service files
 
@@ -127,15 +127,14 @@ Booklify/
 │   │   └── style.css       # Main stylesheet
 │   ├── js/
 │   │   ├── addressService.js      # Address management
-│   │   ├── admin.js               # Admin functionality
 │   │   ├── adminAnalytics.js      # Admin analytics
 │   │   ├── adminService.js        # Admin API service
+│   │   ├── api.js                 # Shared API_BASE, apiFetch (auth headers), escapeHtml, formatPrice
 │   │   ├── auth.js                # Authentication logic
 │   │   ├── cart.js                # Shopping cart UI
 │   │   ├── cartService.js         # Cart API service
 │   │   ├── chartService.js        # Chart visualizations
 │   │   ├── checkout.js            # Checkout process
-│   │   ├── dashboard.js           # User dashboard
 │   │   ├── emailService.js        # Email functionality
 │   │   ├── invoiceService.js      # Invoice generation
 │   │   ├── myReviews.js           # User reviews management
@@ -148,12 +147,10 @@ Booklify/
 │   │   ├── products.js            # Products listing UI
 │   │   ├── profile.js             # User profile management
 │   │   ├── profileListings.js     # Seller listings
-│   │   ├── reviewComponent.js     # Review components
 │   │   ├── reviewService.js       # Review API service
 │   │   ├── reviewsPage.js         # Reviews page UI
-│   │   ├── sell.js                # Sell books functionality
+│   │   ├── script.js              # Small site-wide helpers
 │   │   ├── toastHelper.js         # Toast notifications
-│   │   ├── userAnalytics.js       # User analytics
 │   │   └── userService.js         # User API service
 │   ├── pages/
 │   │   ├── about.html             # About page
@@ -171,9 +168,8 @@ Booklify/
 │   │   ├── profile.html           # User profile
 │   │   ├── reviews.html           # Product reviews
 │   │   └── sell.html              # Sell books form
-│   ├── examples/                  # Example files
-│   ├── index.html                 # Landing page
-│   └── test-activities.html       # Testing page
+│   └── index.html                 # Landing page
+├── test/                          # node --test unit tests for js/api.js helpers
 ├── node_modules/                  # Dependencies (gitignored)
 ├── package.json                   # Project configuration
 ├── package-lock.json              # Dependency lock file
@@ -186,17 +182,19 @@ Booklify/
 ### Available Scripts
 
 - `npm start` - Start the development server on port 3000
-- `npm test` - Run tests (to be configured)
+- `npm test` - Run the unit tests (`node --test`, no extra dependencies)
+
+`npm start` runs http-server with `--cors` (`Access-Control-Allow-Origin: *`) and caching off; that is for local development only, not deployment.
 
 ### Backend API
 
-The application expects a backend API running on `http://localhost:8081/api`. The API should provide endpoints for:
+The application expects the backend on `http://localhost:8081`. The base URL lives in one place, `frontend/js/api.js` (`API_BASE`); to point at another server (use https in production) set `window.BOOKLIFY_API_BASE` before `api.js` loads. Every call goes through it and sends the JWT as a Bearer token. The API should provide endpoints for:
 
-- User authentication (`/regular-user/login`, `/regular-user/create`)
-- Admin operations (`/admin/*`)
+- User authentication (`/api/regular-user/login`, `/api/regular-user/create`)
+- Admin operations (`/api/admins/*`)
 - Product management
 - Order processing
-- Review management
+- Review management (`/reviews/*`)
 - Payment processing
 
 ## 🤝 Contributing

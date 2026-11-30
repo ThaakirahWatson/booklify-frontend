@@ -1,71 +1,43 @@
 // paymentService.js
-// Handles API calls for payment endpoints
-
-const PAYMENT_API_BASE = 'http://localhost:8081/api/payments';
+// Handles API calls for payment endpoints (apiFetch from api.js adds the auth token and throws on errors)
 
 export async function createPayment({ userId, orderId, paymentMethod }) {
-    const response = await fetch(`${PAYMENT_API_BASE}/create`, {
+    const result = await apiFetch('/api/payments/create', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId, orderId, paymentMethod })
     });
-    if (!response.ok) {
-        let body = '';
-        try { body = await response.text(); } catch(e) { body = '<no body>'; }
-        throw new Error(`Payment creation failed: ${response.status} ${response.statusText} - ${body}`);
+    if (!result || typeof result !== 'object') {
+        const error = new Error('The payment could not be confirmed. Please check My Orders before trying again.');
+        error.body = result;
+        throw error;
     }
-    const contentType = response.headers.get('content-type');
-    if (contentType && contentType.includes('application/json')) {
-        return response.json();
-    }
-    const text = await response.text();
-    throw new Error('Payment creation returned non-JSON response: ' + text);
+    return result;
 }
 
 export async function updatePayment(paymentId, payment) {
-    const response = await fetch(`${PAYMENT_API_BASE}/update/${paymentId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payment)
-    });
-    if (!response.ok) throw new Error('Payment update failed');
-    return response.json();
+    return apiFetch(`/api/payments/update/${paymentId}`, { method: 'PUT', body: JSON.stringify(payment) });
 }
 
 export async function deletePayment(paymentId) {
-    const response = await fetch(`${PAYMENT_API_BASE}/delete/${paymentId}`, {
-        method: 'DELETE'
-    });
-    if (!response.ok) throw new Error('Payment deletion failed');
+    await apiFetch(`/api/payments/delete/${paymentId}`, { method: 'DELETE' });
 }
 
 export async function getPaymentById(paymentId) {
-    const response = await fetch(`${PAYMENT_API_BASE}/getById/${paymentId}`);
-    if (!response.ok) throw new Error('Payment fetch failed');
-    return response.json();
+    return apiFetch(`/api/payments/getById/${paymentId}`);
 }
 
 export async function getAllPayments() {
-    const response = await fetch(`${PAYMENT_API_BASE}/getAll`);
-    if (!response.ok) throw new Error('Payments fetch failed');
-    return response.json();
+    return apiFetch('/api/payments/getAll');
 }
 
 export async function getPaymentsByUser(userId) {
-    const response = await fetch(`${PAYMENT_API_BASE}/getByUser/${userId}`);
-    if (!response.ok) throw new Error('Payments fetch failed');
-    return response.json();
+    return apiFetch(`/api/payments/getByUser/${userId}`);
 }
 
 export async function getPaymentsByStatus(status) {
-    const response = await fetch(`${PAYMENT_API_BASE}/getByStatus/${status}`);
-    if (!response.ok) throw new Error('Payments fetch failed');
-    return response.json();
+    return apiFetch(`/api/payments/getByStatus/${status}`);
 }
 
 export async function refundPayment(paymentId, amount) {
-    const response = await fetch(`${PAYMENT_API_BASE}/${paymentId}/refund?amount=${amount}`, {
-        method: 'POST'
-    });
-    if (!response.ok) throw new Error('Refund failed');
+    await apiFetch(`/api/payments/${paymentId}/refund?amount=${encodeURIComponent(amount)}`, { method: 'POST' });
 }

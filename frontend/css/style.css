@@ -7,7 +7,7 @@
    ======================================== */
 :root {
     /* Brand Colors */
-    --booklify-purple: #a084e8;
+    --booklify-purple: #7a5bbf; /* 5.1:1 with white text (WCAG AA) */
     --booklify-light-purple: #f3eefe;
     --booklify-dark: #343434;
     --booklify-accent: #f7c873;
@@ -83,7 +83,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .btn-purple:hover,
 .btn-purple:focus {
-    background: #8661c1 !important;
+    background: #6a4bb0 !important;
     box-shadow: var(--booklify-shadow-hover);
     transform: translateY(-2px);
 }
@@ -215,7 +215,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .feature-link:hover {
-    color: #8661c1;
+    color: #6a4bb0;
     text-decoration: underline;
 }
 
@@ -256,7 +256,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .footer-section .brand-text {
-    color: var(--booklify-purple);
+    color: #b9a3f0; /* light purple: 7:1 on the dark footer */
 }
 
 .footer-link {
@@ -273,7 +273,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .footer-social {
-    color: var(--booklify-purple);
+    color: #b9a3f0;
     font-size: 1.5rem;
     transition: all 0.3s ease;
     margin-right: 0.5rem;
@@ -284,7 +284,7 @@ h1, h2, h3, h4, h5, h6 {
     transform: translateY(-2px);
 }
 
-.footer-section h6 {
+.footer-section h2 {
     color: var(--booklify-accent);
     font-weight: 700;
     margin-bottom: 1.5rem;
@@ -408,6 +408,23 @@ h1, h2, h3, h4, h5, h6 {
 .login-register-wrapper.show-register {
     justify-content: space-between;
     gap: 2rem;
+}
+
+/* Phones: one column at a time, no fixed min-width (avoids overflow at 360px) */
+@media (max-width: 767.98px) {
+    .login-register-wrapper .login-col,
+    .login-register-wrapper .register-col {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .login-register-wrapper.show-register .login-col {
+        display: none;
+    }
+
+    .login-register-wrapper.show-register .register-col {
+        transform: none;
+    }
 }
 
 /* ========================================
@@ -1091,3 +1108,39 @@ h1, h2, h3, h4, h5, h6 {
     border-left: 3px solid var(--booklify-accent);
 }
 
+
+/* Cart thumbnails (cart.js) */
+.cart-thumb {
+    object-fit: cover;
+}
+
+/* Review rating radios (orders.html): native radios, so keyboard and screen readers work */
+.star-rating-input {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.star-rating-input label {
+    font-size: 1.75rem;
+    line-height: 1;
+    color: #6c757d;
+    cursor: pointer;
+}
+
+/* Fill the checked star and every star before it */
+.star-rating-input label:has(~ input:checked),
+.star-rating-input input:checked + label {
+    color: #b8860b;
+}
+
+.star-rating-input input:focus-visible + label {
+    outline: 2px solid var(--booklify-purple);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* Product card covers (products.js): fixed height, cropped */
+.book-card-img {
+    height: 300px;
+    object-fit: cover;
+}

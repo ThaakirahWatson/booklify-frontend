@@ -1,12 +1,13 @@
 // profileListings.js - Show user's uploaded books under My Listings
 
-const BOOK_API_BASE_URL = 'http://localhost:8081/api/book';
-
+// 404/204 mean "no listings"; any other failure throws so we can show an error instead of a false empty state
 async function getUserListings(userId) {
-    // Use backend endpoint to get books by userId
-    const response = await fetch(`${BOOK_API_BASE_URL}/user/${userId}`);
-    if (!response.ok) return [];
-    return await response.json();
+    try {
+        return (await apiFetch(`/api/book/user/${userId}`)) || [];
+    } catch (err) {
+        if (err.status === 404) return [];
+        throw err;
+    }
 }
 
 function renderListings(listings) {
@@ -31,11 +32,11 @@ function renderListings(listings) {
         item.href = `product-detail.html?id=${book.bookID}`;
         item.innerHTML = `
             <div class="d-flex w-100 justify-content-between" style="font-size: 0.95rem;">
-                <span class="fw-semibold" style="font-size: 1rem;">${book.title}</span>
+                <span class="fw-semibold" style="font-size: 1rem;">${escapeHtml(book.title)}</span>
                 <span style="font-size: 0.9rem;">R${book.price}</span>
             </div>
-            <div class="mb-1 text-muted" style="font-size: 0.9rem;">${book.author}</div>
-            <div style="font-size: 0.85rem;">${book.condition || ''}</div>
+            <div class="mb-1 text-muted" style="font-size: 0.9rem;">${escapeHtml(book.author)}</div>
+            <div style="font-size: 0.85rem;">${escapeHtml(book.condition || '')}</div>
         `;
         listingsList.appendChild(item);
     });
@@ -82,11 +83,11 @@ function renderAllListings(listings) {
         item.href = `product-detail.html?id=${book.bookID}`;
         item.innerHTML = `
             <div class="d-flex w-100 justify-content-between" style="font-size: 0.95rem;">
-                <span class="fw-semibold" style="font-size: 1rem;">${book.title}</span>
+                <span class="fw-semibold" style="font-size: 1rem;">${escapeHtml(book.title)}</span>
                 <span style="font-size: 0.9rem;">R${book.price}</span>
             </div>
-            <div class="mb-1 text-muted" style="font-size: 0.9rem;">${book.author}</div>
-            <div style="font-size: 0.85rem;">${book.condition || ''}</div>
+            <div class="mb-1 text-muted" style="font-size: 0.9rem;">${escapeHtml(book.author)}</div>
+            <div style="font-size: 0.85rem;">${escapeHtml(book.condition || '')}</div>
         `;
         listingsList.appendChild(item);
     });
@@ -109,9 +110,19 @@ window.showLessListings = function() {
 
 // Get userId from localStorage (set on login)
 const userId = localStorage.getItem('booklifyUserId');
-if (userId) {
+function loadListings() {
     getUserListings(userId).then(listings => {
         allUserListings = listings; // Store all listings globally
         renderListings(listings);
+    }).catch(err => {
+        console.error('Failed to load listings:', err);
+        const listingsList = document.getElementById('listingsList');
+        if (!listingsList) return;
+        listingsList.innerHTML = `<div class="list-group-item text-danger" role="alert">
+            We couldn't load your listings.
+            <button type="button" class="btn btn-sm btn-outline-danger ms-2" id="retryListingsBtn">Retry</button>
+        </div>`;
+        document.getElementById('retryListingsBtn').addEventListener('click', loadListings);
     });
 }
+if (userId) loadListings();

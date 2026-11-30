@@ -46,12 +46,16 @@ class NavbarComponent {
         const adminData = JSON.parse(localStorage.getItem('booklifyUserData') || '{}');
         const adminName = adminData.fullName || 'Admin';
         const adminFirstName = adminName.split(' ')[0] || 'Admin';
-        
+        const isHomePage = this.currentPage === 'index';
+        const homeLink = isHomePage ? 'index.html' : '../index.html';
+        const assetsPath = isHomePage ? 'assets' : '../assets';
+        const pagesPath = isHomePage ? 'pages/' : '';
+
         return `
             <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm py-3 sticky-navbar">
                 <div class="container d-flex align-items-center justify-content-between">
-                    <a class="navbar-brand d-flex align-items-center" href="../index.html">
-                        <img src="../assets/images/logo.png" alt="Booklify Logo" height="48" class="me-2">
+                    <a class="navbar-brand d-flex align-items-center" href="${homeLink}">
+                        <img src="${assetsPath}/images/logo.png" alt="Booklify Logo" height="48" class="me-2">
                         <span class="brand-text">Booklify</span>
                     </a>
                     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,23 +64,23 @@ class NavbarComponent {
                     <div class="collapse navbar-collapse" id="navbarNav">
                         <ul class="navbar-nav ms-auto mb-2 mb-lg-0 d-flex align-items-center">
                             <li class="nav-item">
-                                <a class="nav-link ${this.currentPage === 'admin-dashboard' ? 'active' : ''}" href="admin-dashboard.html">
+                                <a class="nav-link ${this.currentPage === 'admin-dashboard' ? 'active' : ''}" href="${pagesPath}admin-dashboard.html">
                                     <i class="bi bi-speedometer2 me-1"></i>Dashboard
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link ${this.currentPage === 'reviews' ? 'active' : ''}" href="reviews.html">
+                                <a class="nav-link ${this.currentPage === 'reviews' ? 'active' : ''}" href="${pagesPath}reviews.html">
                                     <i class="bi bi-star-fill me-1"></i>Manage Reviews
                                 </a>
                             </li>
                             <!-- Admin Dropdown -->
                             <li class="nav-item dropdown ms-2">
                                 <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bi bi-person-circle me-1"></i>${adminFirstName}
+                                    <i class="bi bi-person-circle me-1"></i>${escapeHtml(adminFirstName)}
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="adminDropdown">
                                     <li>
-                                        <a class="dropdown-item ${this.currentPage === 'admin-profile' ? 'active' : ''}" href="admin-profile.html">
+                                        <a class="dropdown-item ${this.currentPage === 'admin-profile' ? 'active' : ''}" href="${pagesPath}admin-profile.html">
                                             <i class="bi bi-person me-2"></i>Profile
                                         </a>
                                     </li>
@@ -141,7 +145,7 @@ class NavbarComponent {
                             <!-- User Dropdown -->
                             <li class="nav-item dropdown ms-2">
                                 <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bi bi-person-circle me-1"></i>${userFirstName}
+                                    <i class="bi bi-person-circle me-1"></i>${escapeHtml(userFirstName)}
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
                                     <li>
@@ -218,14 +222,84 @@ class NavbarComponent {
     }
 
     /**
+     * Generate the shared site footer (one copy for every page)
+     */
+    generateFooter() {
+        const isHomePage = this.currentPage === 'index';
+        const homeLink = isHomePage ? 'index.html' : '../index.html';
+        const assetsPath = isHomePage ? 'assets' : '../assets';
+        const pagesPath = isHomePage ? 'pages/' : '';
+
+        return `
+            <footer class="footer-section bg-dark text-light pt-5 pb-3 mt-5">
+                <div class="container">
+                    <div class="row mb-4">
+                        <div class="col-md-4 mb-4 mb-md-0">
+                            <div class="d-flex align-items-center mb-3">
+                                <img src="${assetsPath}/images/logo.png" alt="" height="40" class="me-2">
+                                <span class="brand-text fs-4">Booklify</span>
+                            </div>
+                            <p>Your trusted platform for affordable textbooks. Connecting students and educators with quality books at unbeatable prices.</p>
+                            <div class="d-flex gap-2">
+                                <a href="#" class="footer-social" aria-label="Facebook"><i class="bi bi-facebook" aria-hidden="true"></i></a>
+                                <a href="#" class="footer-social" aria-label="Twitter"><i class="bi bi-twitter" aria-hidden="true"></i></a>
+                                <a href="#" class="footer-social" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a>
+                                <a href="#" class="footer-social" aria-label="LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i></a>
+                            </div>
+                        </div>
+                        <div class="col-md-2 mb-4 mb-md-0">
+                            <h2 class="h6 fw-bold text-warning">Quick Links</h2>
+                            <ul class="list-unstyled">
+                                <li><a href="${homeLink}" class="footer-link">Home</a></li>
+                                <li><a href="${pagesPath}products.html" class="footer-link">Buy Textbooks</a></li>
+                                <li><a href="${pagesPath}sell.html" class="footer-link">Sell Textbooks</a></li>
+                                <li><a href="${pagesPath}about.html" class="footer-link">About Us</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-md-3 mb-4 mb-md-0">
+                            <h2 class="h6 fw-bold text-warning">Support</h2>
+                            <ul class="list-unstyled">
+                                <li><a href="#" class="footer-link">Contact Us</a></li>
+                                <li><a href="#" class="footer-link">Help Center</a></li>
+                                <li><a href="#" class="footer-link">Terms & Conditions</a></li>
+                                <li><a href="#" class="footer-link">Privacy Policy</a></li>
+                            </ul>
+                        </div>
+                        <div class="col-md-3">
+                            <h2 class="h6 fw-bold text-warning">Contact Info</h2>
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-envelope" aria-hidden="true"></i> Email<br><a href="mailto:support@booklify.com" class="footer-link">support@booklify.com</a></li>
+                                <li class="mt-2"><i class="bi bi-telephone" aria-hidden="true"></i> Phone<br><a href="tel:0213215432" class="footer-link">021 321 5432</a></li>
+                                <li class="mt-2"><i class="bi bi-clock" aria-hidden="true"></i> Support Hours<br>24/7 Available</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="row border-top pt-3 mt-3 small">
+                        <div class="col-md-8">
+                            <span>&copy; 2025 Booklify. All rights reserved. Empowering students with affordable education.</span>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <a href="#" class="footer-link me-3">Terms</a>
+                            <a href="#" class="footer-link me-3">Privacy</a>
+                            <a href="#" class="footer-link">Contact</a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        `;
+    }
+
+    /**
      * Initialize navbar on page load
      */
     init() {
         // Find the navbar placeholder comment
         const navbarPlaceholder = document.querySelector('body');
         if (navbarPlaceholder) {
-            // Insert navbar at the beginning of body
-            navbarPlaceholder.insertAdjacentHTML('afterbegin', this.generateNavbar());
+            // Skip link + navbar at the beginning of body, shared footer at the end
+            const skipLink = '<a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 p-2 bg-white z-3" href="#main-content">Skip to main content</a>';
+            navbarPlaceholder.insertAdjacentHTML('afterbegin', skipLink + this.generateNavbar());
+            navbarPlaceholder.insertAdjacentHTML('beforeend', this.generateFooter());
         }
 
         // Setup event listeners
@@ -352,7 +426,7 @@ class NavbarComponent {
         if (isAdminPage) {
             window.location.href = 'adminLogIn.html';
         } else {
-            window.location.href = '../index.html';
+            window.location.href = this.currentPage === 'index' ? 'index.html' : '../index.html';
         }
     }
 
@@ -388,8 +462,6 @@ class NavbarComponent {
     }
 }
 
-// Instantiate and attach to window for other scripts to call
-window.NavbarComponent = new NavbarComponent();
 // Ensure toast helper is available for pages that rely on window.showToast
 (function ensureToastHelper() {
     if (window.showToast) return;

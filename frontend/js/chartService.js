@@ -246,7 +246,6 @@ class ChartService {
         const ctx = document.getElementById(canvasId);
         if (!ctx) return null;
 
-        console.log('Creating top books chart with data:', booksData);
 
         return new Chart(ctx, {
             type: 'bar',

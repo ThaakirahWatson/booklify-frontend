@@ -1,7 +1,6 @@
 // ordersPage.js - Fetch and display orders and order items for the logged-in user
 
-const ORDERS_API_BASE_URL = 'http://localhost:8081/api/orders';
-const ORDER_ITEMS_API_BASE_URL = 'http://localhost:8081/api/orderItems';
+const ORDER_ITEMS_API_BASE_URL = `${API_BASE}/api/orderItems`;
 
 const userId = localStorage.getItem('booklifyUserId');
 const ordersContainer = document.getElementById('ordersContainer');
@@ -15,15 +14,13 @@ let pollingInterval = null;
 // Check for order status changes and auto-send invoices
 function checkForInvoiceTriggers(orderId, oldStatus, newStatus) {
     if (oldStatus !== newStatus && window.EmailService && window.EmailService.shouldSendInvoice(newStatus)) {
-        console.log(`Order ${orderId} status changed from ${oldStatus} to ${newStatus}, checking for auto-invoice`);
         
         const userData = JSON.parse(localStorage.getItem('booklifyUserData') || '{}');
         if (userData.email) {
             window.EmailService.sendInvoiceOnStatusChange(orderId, newStatus, userData)
                 .then(sent => {
                     if (sent) {
-                        console.log(`Auto-invoice sent for order ${orderId}`);
-                        showToast('success', `Invoice sent to ${userData.email} for order #${orderId}`);
+                        showToast(`Invoice sent to ${userData.email} for order #${orderId}`, 'success');
                     }
                 })
                 .catch(error => {
@@ -33,14 +30,18 @@ function checkForInvoiceTriggers(orderId, oldStatus, newStatus) {
     }
 }
 
+// 404/204 mean "no orders"; any other failure throws so the page can show an error instead of a false empty state
 async function fetchOrdersByUser(userId) {
-    const response = await fetch(`${ORDERS_API_BASE_URL}/getByUserId/${userId}`);
-    if (!response.ok) return [];
-    return await response.json();
+    try {
+        return (await apiFetch(`/api/orders/getByUserId/${userId}`)) || [];
+    } catch (err) {
+        if (err.status === 404) return [];
+        throw err;
+    }
 }
 
 async function fetchOrderItemsByOrder(orderId) {
-    const response = await fetch(`${ORDER_ITEMS_API_BASE_URL}/getByOrderId/${orderId}`);
+    const response = await fetch(`${ORDER_ITEMS_API_BASE_URL}/getByOrderId/${orderId}`, { headers: getAuthHeaders(false) });
     if (!response.ok) return [];
     return await response.json();
 }
@@ -93,19 +94,22 @@ function renderOrders(orders) {
                 
                 const isDelivered = item.orderStatus && item.orderStatus.toUpperCase() === 'DELIVERED';
                 const reviewButton = isDelivered ? 
-                    `<button class="btn btn-sm btn-outline-warning ms-2" onclick="openReviewModal(${item.book ? item.book.bookID : 'null'}, '${item.book ? item.book.title : 'Book'}', ${item.orderItemId})">
+                    `<button type="button" class="btn btn-sm btn-outline-warning ms-2 review-item-btn">
                         <i class="bi bi-star"></i> Review
                     </button>` : '';
                 
                 itemLi.innerHTML = `
                     <div>
-                        <strong>${item.book ? item.book.title : 'Book'}</strong> x${item.quantity}
+                        <strong>${escapeHtml(item.book ? item.book.title : 'Book')}</strong> x${item.quantity}
                     </div>
                     <div class="d-flex align-items-center">
                         <span>R${item.price || '0.00'}</span>
                         ${reviewButton}
                     </div>
                 `;
+                // Wire the click here rather than inline onclick so a quote in the title can't inject script
+                const reviewBtn = itemLi.querySelector('.review-item-btn');
+                if (reviewBtn) reviewBtn.addEventListener('click', () => openReviewModal(item.book ? item.book.bookID : null, item.book ? item.book.title : 'Book', item.orderItemId));
                 itemsList.appendChild(itemLi);
             });
         } else {
@@ -162,7 +166,20 @@ async function loadOrders() {
         ordersContainer.innerHTML = '<div class="alert alert-warning">You must be logged in to view your orders.</div>';
         return;
     }
-    const orders = await fetchOrdersByUser(userId);
+    let orders;
+    try {
+        orders = await fetchOrdersByUser(userId);
+    } catch (err) {
+        console.error('Failed to load orders:', err);
+        ordersContainer.innerHTML = `<div class="alert alert-danger d-flex flex-wrap align-items-center gap-2" role="alert">
+            We couldn't load your orders. Please check your connection and try again.
+            <button type="button" class="btn btn-sm btn-outline-danger" id="retryOrdersBtn">Retry</button>
+        </div>`;
+        document.getElementById('retryOrdersBtn').addEventListener('click', loadOrders);
+        return;
+    } finally {
+        loadingSpinner.style.display = 'none';
+    }
     
     // Initialize known statuses on first load
     if (!pollingInterval && orders.length > 0) {
@@ -170,7 +187,6 @@ async function loadOrders() {
         startOrderStatusPolling();
     }
     
-    loadingSpinner.style.display = 'none';
     renderOrders(orders);
 }
 
@@ -186,7 +202,6 @@ function startOrderStatusPolling() {
         await checkForOrderUpdates();
     }, 30000);
     
-    console.log('Started order status polling on orders page (30-second intervals)');
 }
 
 // Function to get status badge class (similar to profile page)
@@ -212,7 +227,6 @@ function updateStatusElements(statusUpdates) {
     statusUpdates.forEach(update => {
         const statusElement = document.querySelector(`.order-status[data-order-id="${update.orderId}"]`);
         if (statusElement) {
-            console.log(`Updating status for order ${update.orderId}: ${update.oldStatus} → ${update.newStatus}`);
             
             // Update the text
             statusElement.textContent = update.newStatus;
@@ -223,10 +237,6 @@ function updateStatusElements(statusUpdates) {
             
             // Add new status class
             statusElement.classList.add(getStatusBadgeClass(update.newStatus));
-            
-            console.log(`Status updated with class: ${getStatusBadgeClass(update.newStatus)}`);
-        } else {
-            console.log(`No status element found for order ${update.orderId}, will do full refresh`);
         }
     });
 }
@@ -238,7 +248,6 @@ async function checkForOrderUpdates() {
         const statusUpdates = checkForStatusUpdates(orders);
         
         if (statusUpdates.length > 0) {
-            console.log('Order status updates detected:', statusUpdates);
             
             // Show notification to user about status changes
             showStatusChangeNotification(statusUpdates);
@@ -265,13 +274,13 @@ function showStatusChangeNotification(statusUpdates) {
     notification.style.cssText = 'top: 20px; right: 20px; z-index: 1050; max-width: 400px;';
     
     const updateText = statusUpdates.map(update => 
-        `Order #${update.orderId}: ${update.oldStatus} → ${update.newStatus}`
+        `Order #${escapeHtml(update.orderId)}: ${escapeHtml(update.oldStatus)} → ${escapeHtml(update.newStatus)}`
     ).join('<br>');
     
     notification.innerHTML = `
         <strong>Order Status Updated!</strong><br>
         ${updateText}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     `;
     
     document.body.appendChild(notification);
@@ -291,7 +300,10 @@ window.addEventListener('beforeunload', () => {
     }
 });
 
-document.addEventListener('DOMContentLoaded', loadOrders);
+document.addEventListener('DOMContentLoaded', () => {
+    loadOrders();
+    document.getElementById('submitReview')?.addEventListener('click', submitReview);
+});
 
 // Review Modal Functions
 let currentBookId = null;
@@ -303,37 +315,19 @@ function openReviewModal(bookId, bookTitle, orderItemId) {
     
     // Update modal title
     document.getElementById('reviewModalLabel').textContent = `Review: ${bookTitle}`;
+    document.getElementById('reviewBookTitle').textContent = bookTitle;
     
-    // Reset form
+    // Reset form (also clears the rating radios)
     document.getElementById('reviewForm').reset();
-    resetStarRating();
     
     // Show modal
     const modal = new bootstrap.Modal(document.getElementById('reviewModal'));
     modal.show();
 }
 
-function resetStarRating() {
-    const stars = document.querySelectorAll('.star-rating .star');
-    stars.forEach(star => star.classList.remove('active'));
-    document.getElementById('rating').value = '';
-}
-
-function setRating(rating) {
-    const stars = document.querySelectorAll('.star-rating .star');
-    stars.forEach((star, index) => {
-        if (index < rating) {
-            star.classList.add('active');
-        } else {
-            star.classList.remove('active');
-        }
-    });
-    document.getElementById('rating').value = rating;
-}
-
 async function submitReview() {
-    const rating = document.getElementById('rating').value;
-    const reviewText = document.getElementById('reviewText').value;
+    const rating = document.querySelector('input[name="reviewRating"]:checked')?.value;
+    const reviewText = document.getElementById('reviewComment').value;
     
     if (!rating) {
         showErrorModal('Please select a rating');
@@ -410,10 +404,10 @@ function showSuccessModal(message) {
                 <div class="modal-content">
                     <div class="modal-header bg-success text-white">
                         <h5 class="modal-title">Success</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        ${message}
+                        ${escapeHtml(message)}
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-success" data-bs-dismiss="modal">OK</button>
@@ -447,10 +441,10 @@ function showErrorModal(message) {
                 <div class="modal-content">
                     <div class="modal-header bg-danger text-white">
                         <h5 class="modal-title">Error</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        ${message}
+                        ${escapeHtml(message)}
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-danger" data-bs-dismiss="modal">OK</button>
@@ -481,7 +475,7 @@ function showErrorModal(message) {
 async function generateInvoice(orderId) {
     try {
         // Show loading state
-        showToast('info', 'Generating invoice...');
+        showToast('Generating invoice...', 'info');
         
         // Get user information with fallback
         const userId = localStorage.getItem('booklifyUserId');
@@ -499,75 +493,14 @@ async function generateInvoice(orderId) {
             console.warn('User data not found in localStorage, using fallback data');
         }
         
-        console.log('Using user data for invoice:', userData);
         
         // Generate and display invoice
         await InvoiceService.generateAndDisplayInvoice(orderId, userData);
         
-        showToast('success', 'Invoice generated successfully!');
+        showToast('Invoice generated successfully!', 'success');
         
     } catch (error) {
         console.error('Error generating invoice:', error);
-        showToast('error', 'Failed to generate invoice. Please try again.');
+        showToast('Failed to generate invoice. Please try again.', 'danger');
     }
-}
-
-// Function to manually update address for an order (for debugging/fixing purposes)
-async function updateOrderAddress(orderId, newAddress) {
-    const addressData = {
-        orderId: orderId,
-        deliveryAddress: newAddress,
-        timestamp: new Date().toISOString(),
-        manualUpdate: true
-    };
-    
-    localStorage.setItem(`orderAddress_${orderId}`, JSON.stringify(addressData));
-    console.log('✅ Manually updated address for order', orderId, ':', newAddress);
-    if (window.showToast) window.showToast(`Address updated for order ${orderId}. Regenerate the invoice to see the change.`, 'info'); else alert(`Address updated for order ${orderId}. Regenerate the invoice to see the change.`);
-}
-
-// Make function available globally for console access
-window.updateOrderAddress = updateOrderAddress;
-
-// Function to show toast notifications
-function showToast(type, message) {
-    // Create toast container if it doesn't exist
-    let toastContainer = document.getElementById('toastContainer');
-    if (!toastContainer) {
-        toastContainer = document.createElement('div');
-        toastContainer.id = 'toastContainer';
-        toastContainer.className = 'position-fixed top-0 end-0 p-3';
-        toastContainer.style.zIndex = '1055';
-        document.body.appendChild(toastContainer);
-    }
-    
-    const toastId = 'toast-' + Date.now();
-    const toastTypes = {
-        success: { class: 'bg-success', icon: 'bi-check-circle-fill' },
-        error: { class: 'bg-danger', icon: 'bi-x-circle-fill' },
-        warning: { class: 'bg-warning', icon: 'bi-exclamation-triangle-fill' },
-        info: { class: 'bg-info', icon: 'bi-info-circle-fill' }
-    };
-    
-    const toastType = toastTypes[type] || toastTypes.success;
-    
-    const toastHtml = `
-        <div id="${toastId}" class="toast text-white ${toastType.class}" role="alert" aria-live="assertive" aria-atomic="true">
-            <div class="toast-body d-flex align-items-center">
-                <i class="bi ${toastType.icon} me-2"></i>
-                ${message}
-            </div>
-        </div>
-    `;
-    
-    toastContainer.insertAdjacentHTML('beforeend', toastHtml);
-    
-    const toastElement = document.getElementById(toastId);
-    const toast = new bootstrap.Toast(toastElement, { delay: 3000 });
-    toast.show();
-    
-    // Remove toast after it's hidden
-    toastElement.addEventListener('hidden.bs.toast', function() {
-        this.remove();
-    });
 }

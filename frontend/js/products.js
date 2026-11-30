@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Use the first book's image (they should all be the same book)
         const firstBook = books[0] || {};
-        const imageUrl = `http://localhost:8081/api/book/image/${firstBook.bookID || firstBook.bookId || firstBook.id || ''}`;
+        const imageUrl = `${API_BASE}/api/book/image/${firstBook.bookID || firstBook.bookId || firstBook.id || ''}`;
         
         // Determine price display or sold-out state
         let priceDisplay;
@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const conditions = Array.from(new Set(books.map(book => book.condition)));
         const conditionBadges = conditions.slice(0, 3).map(condition => {
             const colorClass = getConditionColorClass(condition);
-            return `<span class="badge ${colorClass} me-1">${condition}</span>`;
+            return `<span class="badge ${colorClass} me-1">${escapeHtml(condition)}</span>`;
         }).join('');
         
         const extraConditions = conditions.length > 3 ? `<span class="text-muted">+${conditions.length - 3} more</span>` : '';
@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return `
             <div class="col-md-4 col-lg-3">
                 <div class="card book-card h-100 shadow-sm" data-first-book-id="${firstBookId}">
-                    <img src="${imageUrl}" class="card-img-top" alt="${escapeHtml(title)}" style="height: 300px; object-fit: cover;">
+                    <img src="${imageUrl}" class="card-img-top book-card-img" alt="${escapeHtml(title)}" width="300" height="300" loading="lazy">
                     <div class="card-body d-flex flex-column">
                         <h5 class="card-title">${escapeHtml(title)}</h5>
                         <p class="card-text text-muted mb-1">by ${escapeHtml(author)}</p>
@@ -66,17 +66,6 @@ document.addEventListener('DOMContentLoaded', function() {
             'FAIR': 'bg-danger'
         };
         return conditionColors[(condition || '').toUpperCase()] || 'bg-secondary';
-    };
-
-    // Helper to escape HTML
-    const escapeHtml = (unsafe) => {
-        if (unsafe === null || typeof unsafe === 'undefined') return '';
-        return String(unsafe)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
     };
 
     // Function to group books by title
@@ -132,7 +121,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Function to fetch all books
     const fetchAllBooks = async () => {
         try {
-            const response = await fetch('http://localhost:8081/api/book/getAll');
+            const response = await fetch(`${API_BASE}/api/book/getAll`);
             if (!response.ok) {
                 if (response.status === 204) { // No content
                     renderBooks([]);
@@ -155,7 +144,7 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         try {
-            const response = await fetch(`http://localhost:8081/api/book/search/title?query=${encodeURIComponent(query)}`);
+            const response = await fetch(`${API_BASE}/api/book/search/title?query=${encodeURIComponent(query)}`);
             if (!response.ok) {
                 if (response.status === 204) { // No content
                     renderBooks([]);
@@ -191,50 +180,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initial load of all books
     fetchAllBooks();
 
-    // Expose a refresh method for other modules and listen for inventory updates
+    // Expose a refresh method for other modules
     window.BookList = window.BookList || {};
     window.BookList.refresh = fetchAllBooks;
-
-    window.addEventListener('inventoryUpdated', (e) => {
-        try {
-            console.log('products.js detected inventoryUpdated, refreshing list');
-            fetchAllBooks();
-        } catch (err) {
-            console.warn('Failed to refresh product list on inventoryUpdated:', err);
-        }
-    });
-
-    // Lightweight client-side update to reduce flicker: decrement counts when individual book updates arrive
-    window.addEventListener('inventoryUpdatedClient', (e) => {
-        try {
-            const { book, quantitySold } = e.detail || {};
-            if (!book || (typeof quantitySold === 'undefined' || quantitySold === null)) return;
-
-            // Prefer id-based matching (bookID, bookId or id) — falls back to title when id not present
-            const incomingId = book.bookID ?? book.bookId ?? book.id ?? null;
-            const incomingTitle = (book.title || '').toLowerCase();
-
-            const cards = document.querySelectorAll('.book-card');
-            cards.forEach(card => {
-                try {
-                    const cardId = card.dataset.firstBookId;
-                    let matched = false;
-                    if (incomingId && cardId && String(incomingId) === String(cardId)) matched = true;
-                    if (!matched && incomingTitle) {
-                        const titleEl = card.querySelector('.card-title');
-                        if (titleEl) {
-                            const titleText = titleEl.textContent.trim().toLowerCase();
-                            if (titleText === incomingTitle) matched = true;
-                        }
-                    }
-                    if (!matched) return;
-
-                    // No per-card 'available from' text to update anymore. If you want to update an availability badge or count,
-                    // implement it here (e.g., decrement a numeric counter rendered in the card).
-                } catch (inner) { /* ignore per-card errors */ }
-            });
-        } catch (err) {
-            console.warn('inventoryUpdatedClient handler error (products):', err);
-        }
-    });
 });
